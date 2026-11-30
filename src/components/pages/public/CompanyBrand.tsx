@@ -29,7 +29,7 @@ export function CompanyLogo({
   const lightSrc = footerTexts?.footer_logo_light ?? texts.about_hero_src_5;
   const darkSrc = footerTexts?.footer_logo_dark ?? texts.about_hero_src_7;
   return (
-    <span className={`relative block shrink-0 ${navbar ? "h-10 w-40" : "h-8 w-[130px]"}`}>
+    <span className={`relative block shrink-0 ${navbar ? "h-10 w-[clamp(7rem,42vw,10rem)] sm:w-40" : "h-8 w-[130px]"}`}>
       <Image
         key={`light:${lightSrc}`}
         src={lightSrc}

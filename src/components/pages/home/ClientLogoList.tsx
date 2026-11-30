@@ -20,10 +20,13 @@ function ClientLogoImage({ src, name, showLabel }: { src: string; name: string; 
   if (loadError || !currentSrc) {
     return (
       <>
-        <span aria-hidden="true" className={`flex size-10 shrink-0 items-center justify-center rounded-lg border border-orange-200 bg-orange-50 dark:border-orange-800/40 dark:bg-orange-950/40 ${accentStyles.accent}`}>
+        <span
+          aria-hidden="true"
+          className={`flex size-10 shrink-0 items-center justify-center rounded-lg border border-orange-200 bg-orange-50 dark:border-orange-800/40 dark:bg-orange-950/40 ${accentStyles.accent}`}
+        >
           <Building2 className="size-5" />
         </span>
-        {!showLabel && <span className="min-w-0 break-words text-xs font-medium">{name}</span>}
+        {!showLabel && <span className="min-w-0 break-words text-sm font-medium lg:text-xs">{name}</span>}
       </>
     );
   }
@@ -84,7 +87,7 @@ export default function ClientLogoList({ items }: { items: ClientLogo[] }) {
                   <ClientLogoImage key={item.logo} src={item.logo} name={item.name} showLabel={item.showLabel} />
                 )}
                 {(!item.logo || item.showLabel) && (
-                  <span className="min-w-0 break-words text-xs font-medium leading-tight">{item.name}</span>
+                  <span className="min-w-0 break-words text-sm font-medium leading-tight lg:text-xs">{item.name}</span>
                 )}
               </li>
             ))}

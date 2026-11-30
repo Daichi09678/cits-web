@@ -113,6 +113,13 @@
   flex-shrink: 0;
   color: var(--public-accent);
 }
+@media (width < 40rem) {
+  .trigger,
+  .panel {
+    font-size: 1rem;
+  }
+}
+
 :global(.dark) .trigger,
 :global(.dark) .panel {
   background: #1a1a2e;

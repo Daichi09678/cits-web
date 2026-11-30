@@ -61,7 +61,7 @@ export default function Navbar() {
           : "w-full rounded-none border-transparent"
       }`}
     >
-      <nav aria-label="Navigasi utama" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16">
+      <nav aria-label="Navigasi utama" className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2 h-16">
         <Link href="/" className="flex items-center gap-2 shrink-0" aria-label="Beranda CITS Indonesia">
           <CompanyLogo location="navbar" />
         </Link>
@@ -88,7 +88,7 @@ export default function Navbar() {
         </ul>
 
         {/* Mobile controls */}
-        <div className="lg:hidden flex items-center gap-2">
+        <div className="lg:hidden flex shrink-0 items-center gap-1 sm:gap-2">
           <ThemeToggle />
           <Button variant="ghost" size="icon"
             ref={menuTrigger}

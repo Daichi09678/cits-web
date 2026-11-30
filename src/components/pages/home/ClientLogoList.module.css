@@ -15,7 +15,32 @@
   display: none;
 }
 
-@media (prefers-reduced-motion: no-preference) {
+@media (width < 64rem) {
+  .viewport {
+    scroll-snap-type: x mandatory;
+  }
+
+  .row {
+    width: 100%;
+    justify-content: flex-start;
+    padding-inline: 0;
+  }
+
+  .row > li {
+    min-width: 0;
+    max-width: none;
+    flex-basis: 100%;
+    scroll-snap-align: start;
+  }
+}
+
+@media (36rem <= width < 64rem) {
+  .row > li {
+    flex-basis: calc((100% - 0.75rem) / 2);
+  }
+}
+
+@media (min-width: 64rem) and (prefers-reduced-motion: no-preference) {
   .viewport:has(.track) {
     overflow: clip;
   }
