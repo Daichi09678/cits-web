@@ -242,3 +242,38 @@ test("portfolio metrics and testimonials support adding, editing, reordering and
     assert.doesNotThrow(() => contentLib.parsePublicPageContent("portfolio", data));
   }
 });
+
+test("the portfolio editor keeps long copy multiline and pairs short result labels as single-line fields", () => {
+  const app = mount();
+  app.select("case-studies-list-heading");
+  const html = renderToStaticMarkup(app.render());
+  assert.match(html, /<textarea[^>]*id="portfolio-field-case_studies_list_text_4"/);
+  assert.match(html, /<input[^>]*id="portfolio-field-case_studies_list_text_5"/);
+  assert.match(html, /<input[^>]*id="portfolio-field-case_studies_list_text_6"/);
+  assert.match(html, /aria-describedby="portfolio-field-case_studies_list_text_5-example"/);
+  app.select("testimonials-heading");
+  assert.match(renderToStaticMarkup(app.render()), /<textarea[^>]*id="portfolio-testimonials-0-quote"/);
+});
+
+test("the consultation form gives its heading and description full width and places each URL next to its button text", () => {
+  const app = mount();
+  app.select("portfolio-cta-heading");
+  const fields = Fields(app.fields());
+  for (const key of ["portfolio_cta_text_2", "portfolio_cta_text_3"]) {
+    assert.equal(find((node) => node.props?.id === `portfolio-field-${key}`, fields).props.fullWidth, true);
+  }
+  for (const [url, label] of [
+    ["portfolio_cta_href_4", "portfolio_cta_text_5"],
+    ["portfolio_cta_href_6", "portfolio_cta_text_7"],
+  ]) {
+    const row = find(
+      (node) => React.Children.toArray(node.props?.children)[0]?.props?.id === `portfolio-field-${url}`,
+      fields
+    );
+    const [first, second] = React.Children.toArray(row.props.children);
+    assert.equal(first.props.example, contentLib.pageDefinition("portfolio").texts[url]);
+    assert.equal(second.props.id, `portfolio-field-${label}`);
+    assert.equal(first.props.fullWidth, false);
+    assert.equal(second.props.fullWidth, false);
+  }
+});

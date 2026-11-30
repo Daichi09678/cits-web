@@ -17,6 +17,13 @@ const runtime = {
 };
 const wrap = ({ children }) => React.createElement("div", null, children);
 const empty = () => null;
+const awardsSection = load("components/pages/about/AboutAwardsSection.tsx", {
+  ...runtime,
+  "@/components/ui/GradientText": { default: ({ children }) => children },
+  "./AwardDetailDialog": { default: empty },
+  "./AwardImage": { default: ({ source }) => (source ? React.createElement("img", { src: source, alt: "" }) : null) },
+  "./AboutAwards.module.css": { default: { card: "award-card" } },
+});
 
 function renderPage(page, content, study = null, aboutProfile = initial.initialAboutData) {
   const Component = load(`app/(public)/${page}/page.tsx`, {
@@ -33,6 +40,7 @@ function renderPage(page, content, study = null, aboutProfile = initial.initialA
     "@/components/animations/FloatingShapes": { default: empty },
     "@/components/ui/SpotlightCard": { default: wrap },
     "@/components/pages/about/AboutTeamSection": { default: empty },
+    "@/components/pages/about/AboutAwardsSection": awardsSection,
     "@/components/ui/TestimonialSlider": {
       default: ({ testimonials }) =>
         React.createElement("div", null, testimonials.map((item) => item.quote).join(" | ")),
@@ -69,6 +77,43 @@ test("every About and Portfolio section has editable fields and all list editors
       );
     for (const section of definition.sections) assert.ok(section.fields.length > 0);
   }
+});
+
+test("award details accept edited document metadata and preserve legacy rows", () => {
+  const saved = fullContent("about");
+  const [legacy, custom, election] = saved.collections.awards;
+  for (const field of ["imageUrl", "year", "status", "detailDescription", "projectScope"]) delete legacy[field];
+  delete election.year;
+  custom.title = "Penghargaan yang diperbarui";
+  custom.imageUrl = "/sertifikat/dokumen.webp";
+  custom.year = "2025";
+  custom.status = "Terverifikasi Resmi";
+  custom.detailDescription = "Penjelasan yang diperbarui";
+  custom.projectScope = [];
+  const validated = contentLib.parsePublicPageContent("about", saved);
+  const [resolved, edited, resolvedElection] = validated.collections.awards;
+  assert.ok(resolved.projectScope.length);
+  assert.equal(resolved.status, undefined);
+  assert.equal(resolvedElection.year, "2008");
+  assert.deepEqual(edited, custom);
+  assert.match(renderPage("about", validated), /Lihat detail Penghargaan yang diperbarui/);
+  custom.imageUrl = "javascript:alert(1)";
+  assert.throws(() => contentLib.parsePublicPageContent("about", saved));
+});
+
+test("About accepts and renders uploaded certificate and governance images alongside built-in icons", () => {
+  const content = fullContent("about");
+  const certificate = "data:image/webp;base64," + "A".repeat(12_000);
+  const icon = "data:image/png;base64,iVBORw0KGgo=";
+  content.collections.awards[0].imageUrl = certificate;
+  content.collections.governancePillars[0].icon = icon;
+  const validated = contentLib.parsePublicPageContent("about", content);
+  const html = renderPage("about", validated);
+  assert.ok(html.includes(certificate));
+  assert.ok(html.includes(icon));
+  assert.equal(validated.collections.governancePillars[1].icon, content.collections.governancePillars[1].icon);
+  content.collections.governancePillars[0].icon = "data:image/svg+xml;base64,AAAA";
+  assert.throws(() => contentLib.parsePublicPageContent("about", content));
 });
 
 test("About displays edited company identity, history, governance and final partnership text without decorative badges", () => {

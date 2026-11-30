@@ -9,7 +9,6 @@ import {
   LayoutDashboard,
   Package,
   Building2,
-  Users,
   Mail,
   Cpu,
   Handshake,
@@ -161,16 +160,10 @@ export default function AdminSidebar() {
       title: "Informasi Perusahaan",
       items: [
         {
-          title: "Tim Kami",
-          href: "/admin/team",
-          icon: Users,
-          pageKey: "team",
-        },
-        {
           title: "Tentang Kami",
-          href: "/admin/about",
+          href: canAccessPage(session?.user, "about") ? "/admin/about" : "/admin/about/team",
           icon: Building2,
-          pageKey: "about",
+          pageKey: canAccessPage(session?.user, "about") ? "about" : "team",
         },
         {
           title: "Portofolio Kami",

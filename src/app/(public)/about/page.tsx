@@ -1,12 +1,10 @@
 "use client";
 import accentStyles from "@/components/pages/public/PublicAccent.module.css";
-import Button from "@/components/ui/Button";
 
-import { Fragment, useState, type ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
-  Award,
   Target,
   Compass,
   Building2,
@@ -28,8 +26,9 @@ import FloatingShapes from "@/components/animations/FloatingShapes";
 import SpotlightCard from "@/components/ui/SpotlightCard";
 import { useCitsStore } from "@/stores/citsStore";
 import { useCompanyContent } from "@/components/pages/public/CompanyBrand";
-import { pageCollection } from "@/lib/publicPageContent";
+import { pageCollection, validContentAddress } from "@/lib/publicPageContent";
 import AboutTeamSection from "@/components/pages/about/AboutTeamSection";
+import AboutAwardsSection, { type AwardItem } from "@/components/pages/about/AboutAwardsSection";
 
 const contentResources = ["about"] as const;
 
@@ -48,14 +47,6 @@ interface MilestoneItem {
   description: string;
 }
 
-interface AwardItem {
-  id: string;
-  title: string;
-  issuer: string;
-  category: "all" | "kementerian" | "bumn" | "egov";
-  description: string;
-}
-
 interface GovernancePillar {
   title: string;
   description: string;
@@ -70,9 +61,6 @@ export default function AboutPage() {
   const awards = pageCollection<AwardItem>(content, "awards");
   const governancePillars = pageCollection<GovernancePillar>(content, "governancePillars");
   const { aboutData } = useCitsStore(contentResources);
-  const [awardFilter, setAwardFilter] = useState<"all" | "kementerian" | "bumn" | "egov">("all");
-
-  const filteredAwards = awardFilter === "all" ? awards : awards.filter((item) => item.category === awardFilter);
 
   const sections: Record<string, ReactNode> = {
     "about-hero-heading": content.visibility["about-hero-heading"] !== false && (
@@ -472,96 +460,12 @@ export default function AboutPage() {
       </section>
     ),
     "awards-heading": content.visibility["awards-heading"] !== false && (
-      <section
-        aria-labelledby="awards-heading"
-        className="relative py-16 md:py-24 bg-slate-50 dark:bg-[#151528] border-b border-slate-200/80 dark:border-white/10 overflow-hidden transition-colors"
-      >
-        <GridPattern />
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <ScrollReveal>
-            <div className="text-center max-w-3xl mx-auto mb-10">
-              <h2
-                id="awards-heading"
-                className="text-3xl md:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight"
-              >
-                {content.texts["awards_text_2"]} <GradientText>{content.texts["awards_text_3"]}</GradientText>
-              </h2>
-              <p className="mt-4 text-slate-700 dark:text-slate-200 text-base leading-relaxed">
-                {content.texts["awards_text_4"]}
-              </p>
-            </div>
-
-            {/* Interactive Sector Filter (WCAG Keyboard Accessible) */}
-            <div
-              role="tablist"
-              aria-label="Filter Kategori Sertifikasi dan Penghargaan"
-              className="flex flex-wrap items-center justify-center gap-2 mb-10"
-            >
-              {[
-                { key: "all", label: "Semua Sertifikasi" },
-                { key: "kementerian", label: "Kementerian & Lembaga" },
-                { key: "bumn", label: "BUMN & Pelayanan Publik" },
-                { key: "egov", label: "Tata Kelola & e-Gov" },
-              ].map((tab) => {
-                const isActive = awardFilter === tab.key;
-                return (
-                  <Button
-                    variant="unstyled"
-                    size="none"
-                    key={tab.key}
-                    role="tab"
-                    aria-selected={isActive}
-                    onClick={() => setAwardFilter(tab.key as typeof awardFilter)}
-                    className={`px-4 py-2 rounded-xl text-xs font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900 ${
-                      isActive
-                        ? `shadow-sm shadow-orange-600/30 ${accentStyles.fill}`
-                        : "bg-white dark:bg-white/10 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/15 border border-slate-200 dark:border-white/10"
-                    }`}
-                  >
-                    {tab.label} (
-                    {tab.key === "all" ? awards.length : awards.filter((item) => item.category === tab.key).length})
-                  </Button>
-                );
-              })}
-            </div>
-          </ScrollReveal>
-
-          {/* 12-Item Perfectly Symmetrical Grid (3 columns on lg, 2 on md) */}
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
-            {filteredAwards.map((item, i) => (
-              <ScrollReveal key={item.id} delay={(i % 3) * 0.06} className="h-full">
-                <SpotlightCard className="h-full">
-                  <article className="p-6 flex flex-col justify-between h-full">
-                    <div>
-                      {/* Top Metadata */}
-                      <div className="flex items-center justify-between mb-4">
-                        <div className={`w-12 h-12 rounded-xl bg-orange-100 dark:bg-orange-950/70 border border-orange-300 dark:border-orange-800/80 flex items-center justify-center shadow-xs shrink-0 ${accentStyles.accent}`}>
-                          <Award className="w-6 h-6" aria-hidden="true" />
-                        </div>
-                      </div>
-
-                      {/* Title Slot (Normalized min-height for uniform alignment) */}
-                      <h3 className="font-bold text-slate-900 dark:text-white text-base min-h-[44px] flex items-center">
-                        {item.title}
-                      </h3>
-
-                      {/* Issuer Slot */}
-                      <p className={`text-xs font-semibold mt-1 min-h-[20px] ${accentStyles.text}`}>
-                        {item.issuer}
-                      </p>
-
-                      {/* Description Slot (Normalized min-height) */}
-                      <p className="mt-3 text-xs md:text-sm text-slate-700 dark:text-slate-300 leading-relaxed min-h-[64px]">
-                        {item.description}
-                      </p>
-                    </div>
-                  </article>
-                </SpotlightCard>
-              </ScrollReveal>
-            ))}
-          </div>
-        </div>
-      </section>
+      <AboutAwardsSection
+        awards={awards}
+        title={content.texts["awards_text_2"]}
+        accentTitle={content.texts["awards_text_3"]}
+        subtitle={content.texts["awards_text_4"]}
+      />
     ),
     "governance-heading": content.visibility["governance-heading"] !== false && (
       <section
@@ -598,7 +502,11 @@ export default function AboutPage() {
                         {/* Header Badge & Icon */}
                         <div className="flex items-center justify-between mb-4">
                           <div className={`w-12 h-12 rounded-xl bg-orange-100 dark:bg-orange-950/70 border border-orange-300 dark:border-orange-800/80 flex items-center justify-center shadow-xs shrink-0 ${accentStyles.accent}`}>
+                          {validContentAddress(pillar.icon, true) ? (
+                            <Image src={pillar.icon} alt="" width={24} height={24} unoptimized className="size-6 object-contain" />
+                          ) : (
                             <IconComp className="w-6 h-6" aria-hidden="true" />
+                          )}
                           </div>
                         </div>
 

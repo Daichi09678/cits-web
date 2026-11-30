@@ -24,7 +24,7 @@ export const EDITABLE_PAGES: EditablePage[] = [
     key: "team",
     label: "Tim Kami",
     shortLabel: "Tim",
-    href: "/admin/team",
+    href: "/admin/about/team",
     description: "Anggota tim, foto, jabatan, urutan, dan tampilan di beranda",
   },
   {
@@ -239,6 +239,7 @@ export function normalizeEmail(email: string): string {
 
 /** Cocokkan pathname dengan halaman yang bisa diedit; null untuk dashboard. */
 export function getPageKeyFromPathname(pathname: string): PageKey | null {
+  if (pathname === "/admin/team" || pathname.startsWith("/admin/team/")) return "team";
   if (pathname === "/admin/landing" || pathname.startsWith("/admin/landing/")) return "landing";
   const match = [...EDITABLE_PAGES]
     .sort((a, b) => b.href.length - a.href.length)

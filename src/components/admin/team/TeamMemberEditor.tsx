@@ -12,7 +12,7 @@ import {
   type TeamMemberInput,
 } from "@/lib/team";
 import TeamDialog, { teamButton, teamField, teamPrimary, teamSecondary } from "./TeamDialog";
-import { TeamPhoto } from "./TeamMemberDetails";
+import { TeamPhoto } from "./TeamMemberDisplay";
 import TeamAssignmentSelect from "./TeamAssignmentSelect";
 
 type Draft = TeamMemberInput & { id?: string };

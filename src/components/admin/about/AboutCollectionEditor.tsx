@@ -1,9 +1,28 @@
 "use client";
 
 import { BackOfficeSelect as Select } from "@/components/ui/Select";
-import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, Building2, FileCheck, Plus, ShieldCheck, Trash2, Users } from "lucide-react";
 import { type ContentRecord } from "@/lib/publicPageContent";
 import { AboutField, aboutInputClass, aboutSecondaryButton } from "./AboutFields";
+import AboutCollectionImageField from "./AboutCollectionImageField";
+
+const governanceIcons = {
+  Building2: { label: "Perusahaan", Icon: Building2 },
+  FileCheck: { label: "Legalitas", Icon: FileCheck },
+  ShieldCheck: { label: "Keamanan", Icon: ShieldCheck },
+  Users: { label: "Tim ahli", Icon: Users },
+};
+const awardFields = [
+  "imageUrl",
+  "title",
+  "issuer",
+  "category",
+  "year",
+  "status",
+  "description",
+  "detailDescription",
+  "projectScope",
+];
 
 const labels: Record<string, string> = {
   letter: "Huruf prinsip",
@@ -15,6 +34,9 @@ const labels: Record<string, string> = {
   scope: "Lingkup kegiatan",
   title: "Judul",
   issuer: "Pemberi penghargaan",
+  detailDescription: "Tentang penghargaan",
+  projectScope: "Cakupan dan dampak proyek",
+  status: "Status verifikasi",
   badge: "Label",
   icon: "Ikon",
   items: "Daftar informasi",
@@ -28,15 +50,21 @@ export default function AboutCollectionEditor({
   shape,
   items,
   onChange,
+  onReading,
 }: {
   collectionKey: string;
   title: string;
   shape: ContentRecord;
   items: ContentRecord[];
   onChange: (items: ContentRecord[]) => void;
+  onReading: (reading: boolean) => void;
 }) {
   const update = (index: number, field: string, value: string | string[]) =>
     onChange(items.map((item, position) => (position === index ? { ...item, [field]: value } : item)));
+  const fields =
+    collectionKey === "awards"
+      ? awardFields.map((field) => [field, shape[field]] as const)
+      : Object.entries(shape).filter(([field]) => field !== "id" && field !== "badge");
   return (
     <section className="space-y-4 border-t border-slate-100 pt-6 dark:border-white/10">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -44,7 +72,10 @@ export default function AboutCollectionEditor({
         <span className="text-xs text-slate-500">{items.length} item</span>
       </div>
       {items.map((item, index) => (
-        <div key={index} className="rounded-xl border border-slate-200 p-4 dark:border-white/10 sm:p-5">
+        <div
+          key={typeof item.id === "string" ? item.id : index}
+          className="rounded-xl border border-slate-200 p-4 dark:border-white/10 sm:p-5"
+        >
           <div className="mb-4 flex items-start justify-between gap-2">
             <h4 className="min-w-0 text-[13px] leading-relaxed font-semibold text-slate-800 dark:text-slate-100">
               {index + 1}. {String(item.title || item.word || item.year || title)}
@@ -77,50 +108,93 @@ export default function AboutCollectionEditor({
             </div>
           </div>
           <div className="grid min-w-0 gap-4 sm:grid-cols-2">
-            {Object.entries(shape)
-              .filter(([field]) => field !== "id" && field !== "badge")
-              .map(([field, initial]) => {
-                const options =
-                  field === "icon"
-                    ? [
-                        ["Building2", "Perusahaan"],
-                        ["FileCheck", "Legalitas"],
-                        ["ShieldCheck", "Keamanan"],
-                        ["Users", "Tim ahli"],
-                      ]
-                    : field === "category" && collectionKey === "awards"
-                      ? [
-                          ["kementerian", "Kementerian & Lembaga"],
-                          ["bumn", "BUMN & Pelayanan Publik"],
-                          ["egov", "Tata Kelola & e-Gov"],
-                        ]
-                      : null;
-                return options ? (
-                  <label key={field} className="block min-w-0 text-[13px] font-semibold text-slate-900 dark:text-white">
-                    {labels[field]}
-                    <Select
-                      className={`${aboutInputClass} mt-1.5 font-normal`}
-                      value={item[field] as string}
-                      onChange={(event) => update(index, field, event.target.value)}
-                    >
-                      {options.map(([value, label]) => (
-                        <option key={value} value={value}>
-                          {label}
-                        </option>
-                      ))}
-                    </Select>
-                  </label>
-                ) : (
-                  <AboutField
+            {fields.map(([field, initial]) => {
+              const value = item[field];
+              if (field === "imageUrl" && collectionKey === "awards") {
+                return (
+                  <AboutCollectionImageField
                     key={field}
-                    label={labels[field] || field}
-                    value={Array.isArray(item[field]) ? (item[field] as string[]).join("\n") : (item[field] as string)}
-                    onChange={(value) => update(index, field, Array.isArray(initial) ? value.split("\n") : value)}
-                    multiline={Array.isArray(initial) || field === "description"}
-                    hint={Array.isArray(initial) ? "Tulis satu informasi pada setiap baris." : undefined}
+                    kind="certificate"
+                    value={typeof value === "string" ? value : ""}
+                    onReading={onReading}
+                    onChange={(next) => update(index, field, next)}
                   />
                 );
-              })}
+              }
+              if (field === "icon" && collectionKey === "governancePillars") {
+                const preset =
+                  typeof value === "string" && Object.hasOwn(governanceIcons, value)
+                    ? governanceIcons[value as keyof typeof governanceIcons]
+                    : undefined;
+                const Icon = preset?.Icon ?? ShieldCheck;
+                return (
+                  <div key={field} className="space-y-3">
+                    <AboutCollectionImageField
+                      kind="icon"
+                      value={typeof value === "string" ? value : ""}
+                      fallback={<Icon aria-hidden="true" className="size-6 text-orange-700 dark:text-orange-300" />}
+                      onReading={onReading}
+                      onChange={(next) => update(index, field, next || "ShieldCheck")}
+                    />
+                    <label className="block text-[13px] font-semibold">
+                      Ikon bawaan
+                      <Select
+                        className={`${aboutInputClass} mt-1.5 font-normal`}
+                        value={preset ? String(value) : ""}
+                        onChange={(event) => update(index, field, event.target.value)}
+                      >
+                        <option value="" disabled>
+                          Ikon unggahan
+                        </option>
+                        {Object.entries(governanceIcons).map(([key, option]) => (
+                          <option key={key} value={key}>
+                            {option.label}
+                          </option>
+                        ))}
+                      </Select>
+                    </label>
+                  </div>
+                );
+              }
+              const options =
+                field === "category" && collectionKey === "awards"
+                  ? [
+                      ["kementerian", "Kementerian & Lembaga"],
+                      ["bumn", "BUMN & Pelayanan Publik"],
+                      ["egov", "Tata Kelola & e-Gov"],
+                    ]
+                  : field === "status" && collectionKey === "awards"
+                    ? [
+                        ["", "Belum dicantumkan"],
+                        ["Terverifikasi Resmi", "Terverifikasi Resmi"],
+                      ]
+                    : null;
+              return options ? (
+                <label key={field} className="block min-w-0 text-[13px] font-semibold text-slate-900 dark:text-white">
+                  {labels[field]}
+                  <Select
+                    className={`${aboutInputClass} mt-1.5 font-normal`}
+                    value={typeof value === "string" ? value : ""}
+                    onChange={(event) => update(index, field, event.target.value)}
+                  >
+                    {options.map(([value, label]) => (
+                      <option key={value} value={value}>
+                        {label}
+                      </option>
+                    ))}
+                  </Select>
+                </label>
+              ) : (
+                <AboutField
+                  key={field}
+                  label={labels[field] || field}
+                  value={Array.isArray(value) ? value.join("\n") : (value ?? "")}
+                  onChange={(value) => update(index, field, Array.isArray(initial) ? value.split("\n") : value)}
+                  multiline={Array.isArray(initial) || field === "description" || field === "detailDescription"}
+                  hint={Array.isArray(initial) ? "Tulis satu informasi pada setiap baris." : undefined}
+                />
+              );
+            })}
           </div>
         </div>
       ))}

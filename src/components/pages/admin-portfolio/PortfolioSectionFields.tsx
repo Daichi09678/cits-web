@@ -1,18 +1,22 @@
 "use client";
 import { BackOfficeInput as Input, BackOfficeTextarea as Textarea } from "@/components/ui/Input";
+import FieldLabel from "@/components/ui/FieldLabel";
 
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 import type { ChangeEvent } from "react";
 import { pageDefinition, type ContentRecord, type PublicPageContent } from "@/lib/publicPageContent";
 
 const definition = pageDefinition("portfolio");
-const fieldClass =
-  "mt-2 min-h-11 rounded-lg text-[13px] leading-relaxed text-slate-800 dark:bg-[#151528] dark:text-slate-100";
+const fieldGrid = "grid min-w-0 grid-cols-1 gap-x-6 gap-y-5 @lg:grid-cols-2";
+const shortCopyFields = new Set(["portfolio_hero_text_9", "case_studies_list_text_5", "case_studies_list_text_6"]);
 const labels: Record<string, string> = {
   portfolio_hero_text_2: "Judul utama halaman",
   portfolio_hero_text_3: "Lanjutan judul utama",
   portfolio_hero_text_4: "Deskripsi pembuka",
   portfolio_hero_text_8: "Judul informasi katalog produk",
+  portfolio_hero_text_9: "Awal kalimat informasi katalog",
+  portfolio_hero_text_10: "Teks sorotan informasi katalog",
+  portfolio_hero_text_11: "Lanjutan informasi katalog",
   portfolio_hero_href_12: "Tujuan tombol katalog produk",
   portfolio_hero_text_13: "Teks tombol katalog produk",
   flagship_text_2: "Judul proyek unggulan",
@@ -21,6 +25,21 @@ const labels: Record<string, string> = {
   case_studies_list_text_2: "Judul daftar proyek",
   case_studies_list_text_3: "Lanjutan judul daftar proyek",
   case_studies_list_text_4: "Deskripsi daftar proyek",
+  case_studies_list_text_5: "Teks sebelum jumlah proyek",
+  case_studies_list_text_6: "Teks setelah jumlah proyek",
+  case_studies_list_text_7: "Label tampilan kartu",
+  case_studies_list_text_8: "Label tampilan tabel",
+  case_studies_list_text_9: "Label tantangan pada kartu",
+  case_studies_list_text_10: "Label solusi pada kartu",
+  case_studies_list_text_12: "Teks tombol detail pada kartu",
+  case_studies_list_text_13: "Kolom instansi klien",
+  case_studies_list_text_14: "Kolom penugasan dan sektor",
+  case_studies_list_text_15: "Kolom tantangan dan solusi",
+  case_studies_list_text_16: "Kolom capaian utama",
+  case_studies_list_text_17: "Kolom aksi",
+  case_studies_list_text_18: "Label tantangan pada tabel",
+  case_studies_list_text_19: "Label solusi pada tabel",
+  case_studies_list_text_20: "Teks tombol detail pada tabel",
   metrics_text_2: "Judul capaian proyek",
   metrics_text_3: "Lanjutan judul capaian proyek",
   metrics_text_4: "Deskripsi capaian proyek",
@@ -43,6 +62,53 @@ const collectionLabels: Record<string, string> = {
   company: "Instansi / perusahaan",
 };
 
+function PortfolioField({
+  id,
+  label,
+  example,
+  multiline = false,
+  fullWidth = false,
+  required = false,
+  value,
+  onChange,
+}: {
+  id: string;
+  label: string;
+  example?: string;
+  multiline?: boolean;
+  fullWidth?: boolean;
+  required?: boolean;
+  value: string;
+  onChange: (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
+}) {
+  const exampleId = example ? `${id}-example` : undefined;
+  const props = {
+    id,
+    value,
+    onChange,
+    fieldSize: "sm" as const,
+    maxLength: 8000,
+    className: "mt-auto block",
+    "aria-describedby": exampleId,
+  };
+
+  return (
+    <div className={`flex min-w-0 flex-col ${fullWidth ? "col-span-full" : ""}`}>
+      <div className="mb-1.5">
+        <FieldLabel htmlFor={id} fieldSize="sm" required={required} className="mb-0">
+          {label}
+        </FieldLabel>
+        {example && (
+          <p id={exampleId} className="mt-1 text-xs leading-relaxed break-words text-slate-600 dark:text-slate-300">
+            Contoh: {example}
+          </p>
+        )}
+      </div>
+      {multiline ? <Textarea {...props} rows={3} /> : <Input {...props} required={required} />}
+    </div>
+  );
+}
+
 export default function PortfolioSectionFields({
   sectionKey,
   data,
@@ -54,53 +120,44 @@ export default function PortfolioSectionFields({
 }) {
   const section = definition.sections.find((item) => item.key === sectionKey);
   if (!section) return null;
+  const fields = section.fields
+    .filter((field) => !field.hidden)
+    .map((field) => ({
+      ...field,
+      multiline: field.kind === "textarea" && !shortCopyFields.has(field.key),
+    }));
+  const rows: (typeof fields)[] = [];
+  for (const field of fields) {
+    const previous = rows.at(-1);
+    if (!field.multiline && previous?.length === 1 && !previous[0].multiline) previous.push(field);
+    else rows.push([field]);
+  }
   const collection = (key: string, rows: ContentRecord[]) =>
     onChange({ ...data, collections: { ...data.collections, [key]: rows } });
   return (
     <div className="space-y-7">
-      <div className="grid min-w-0 gap-x-6 gap-y-5 sm:grid-cols-2">
-        {section.fields
-          .filter((field) => !field.hidden)
-          .map((field) => {
-            const id = `portfolio-field-${field.key}`;
-            return (
-              <label
+      <div className="space-y-5">
+        {rows.map((row) => (
+          <div key={row[0].key} className={fieldGrid}>
+            {row.map((field) => (
+              <PortfolioField
                 key={field.key}
-                htmlFor={id}
-                className={`block min-w-0 text-[13px] font-semibold text-slate-800 dark:text-slate-100 ${field.kind === "textarea" ? "sm:col-span-2" : ""}`}
-              >
-                {labels[field.key] || field.label}
-                {field.kind !== "link" && (
-                  <span className="mt-1 block text-xs font-normal leading-relaxed text-slate-600 dark:text-slate-300">
-                    Contoh: {definition.texts[field.key]}
-                  </span>
-                )}
-                {field.kind === "textarea" ? (
-                  <Textarea
-                    id={id}
-                    rows={3}
-                    maxLength={8000}
-                    value={data.texts[field.key]}
-                    onChange={(event) =>
-                      onChange({ ...data, texts: { ...data.texts, [field.key]: event.target.value } })
-                    }
-                    fieldSize="sm"
-                  />
-                ) : (
-                  <Input
-                    id={id}
-                    required={field.kind === "link"}
-                    maxLength={8000}
-                    value={data.texts[field.key]}
-                    onChange={(event) =>
-                      onChange({ ...data, texts: { ...data.texts, [field.key]: event.target.value } })
-                    }
-                    fieldSize="sm"
-                  />
-                )}
-              </label>
-            );
-          })}
+                id={`portfolio-field-${field.key}`}
+                label={labels[field.key] || field.label}
+                example={
+                  field.kind !== "link" || sectionKey === "portfolio-cta-heading"
+                    ? definition.texts[field.key]
+                    : undefined
+                }
+                multiline={field.multiline}
+                fullWidth={row.length === 1}
+                required={field.kind === "link"}
+                value={data.texts[field.key]}
+                onChange={(event) => onChange({ ...data, texts: { ...data.texts, [field.key]: event.target.value } })}
+              />
+            ))}
+          </div>
+        ))}
       </div>
       {Object.entries(definition.collections)
         .filter(([, schema]) => schema.section === sectionKey)
@@ -152,37 +209,28 @@ export default function PortfolioSectionFields({
                     </button>
                   </div>
                 </div>
-                <div className="grid min-w-0 gap-x-6 gap-y-4 sm:grid-cols-2">
+                <div className={fieldGrid}>
                   {Object.keys(schema.items[0])
                     .filter((field) => field !== "id")
                     .map((field) => {
                       const multiline = field === "description" || field === "quote";
-                      const props = {
-                        id: `portfolio-${key}-${index}-${field}`,
-                        maxLength: 8000,
-                        value: String(item[field]),
-                        className: fieldClass,
-                        onChange: (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
-                          collection(
-                            key,
-                            data.collections[key].map((row, i) =>
-                              i === index ? { ...row, [field]: event.target.value } : row
-                            )
-                          ),
-                      };
                       return (
-                        <label
+                        <PortfolioField
                           key={field}
-                          htmlFor={props.id}
-                          className={`min-w-0 text-xs font-semibold text-slate-700 dark:text-slate-200 ${multiline ? "sm:col-span-2" : ""}`}
-                        >
-                          {collectionLabels[field] || field}
-                          {multiline ? (
-                            <Textarea {...props} rows={3} fieldSize="sm" />
-                          ) : (
-                            <Input {...props} fieldSize="sm" />
-                          )}
-                        </label>
+                          id={`portfolio-${key}-${index}-${field}`}
+                          label={collectionLabels[field] || field}
+                          multiline={multiline}
+                          fullWidth={multiline}
+                          value={String(item[field])}
+                          onChange={(event) =>
+                            collection(
+                              key,
+                              data.collections[key].map((row, i) =>
+                                i === index ? { ...row, [field]: event.target.value } : row
+                              )
+                            )
+                          }
+                        />
                       );
                     })}
                 </div>

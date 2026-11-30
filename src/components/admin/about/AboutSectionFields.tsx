@@ -313,6 +313,7 @@ export default function AboutSectionFields({
             title={schema.title}
             shape={schema.items[0]}
             items={content.collections[key]}
+            onReading={onReading}
             onChange={(rows) => onCollection(key, rows)}
           />
         ))}

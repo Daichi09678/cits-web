@@ -18,6 +18,8 @@ export interface PublicPageDefinition {
   collections: Record<string, { title: string; section: string; items: ContentRecord[] }>;
 }
 
+const awardDetailFields = new Set(["imageUrl", "year", "status", "detailDescription", "projectScope"]);
+
 export function isPublicContentPage(page: string): page is PublicContentPage {
   return page === "about" || page === "portfolio" || page === "footer";
 }
@@ -36,6 +38,27 @@ export function resolvePublicPageContent(
   const savedOrder = Array.isArray(saved?.order)
     ? saved.order.filter((key): key is string => typeof key === "string" && keys.includes(key))
     : [];
+  const collections = {
+    ...Object.fromEntries(Object.entries(definition.collections).map(([key, collection]) => [key, collection.items])),
+    ...saved?.collections,
+  };
+  if (page === "about" && Array.isArray(saved?.collections?.awards)) {
+    const defaults = new Map(definition.collections.awards.items.map((award) => [award.id, award]));
+    collections.awards = saved.collections.awards.map((award) => {
+      const original = defaults.get(award.id);
+      if (
+        !original ||
+        original.title !== award.title ||
+        original.issuer !== award.issuer ||
+        original.description !== award.description
+      )
+        return award;
+      const resolved = { ...award };
+      if (resolved.projectScope === undefined) resolved.projectScope = original.projectScope;
+      if (resolved.year === undefined && original.year) resolved.year = original.year;
+      return resolved;
+    });
+  }
   return {
     texts: { ...definition.texts, ...saved?.texts },
     visibility: {
@@ -47,10 +70,7 @@ export function resolvePublicPageContent(
       ...Object.fromEntries(keys.map((key) => [key, false])),
       ...saved?.homeVisibility,
     },
-    collections: {
-      ...Object.fromEntries(Object.entries(definition.collections).map(([key, collection]) => [key, collection.items])),
-      ...saved?.collections,
-    },
+    collections,
   };
 }
 export function pageCollection<T>(data: PublicPageContent, key: string): T[] {
@@ -118,6 +138,15 @@ export function parsePublicPageContent(page: PublicContentPage, input: unknown):
       if (!record(item) || Object.keys(item).some((field) => !Object.hasOwn(shape, field))) return fail();
       for (const [field, initial] of Object.entries(shape)) {
         const entry = item[field];
+        if (key === "awards" && awardDetailFields.has(field) && entry === undefined) continue;
+        const limit =
+          typeof entry === "string" && entry.startsWith("data:")
+            ? key === "awards" && field === "imageUrl"
+              ? 1.4 * 1024 * 1024
+              : key === "governancePillars" && field === "icon"
+                ? 360 * 1024
+                : 8000
+            : 8000;
         if (Array.isArray(initial)) {
           if (
             !Array.isArray(entry) ||
@@ -125,12 +154,19 @@ export function parsePublicPageContent(page: PublicContentPage, input: unknown):
             entry.some((line) => typeof line !== "string" || !line.trim() || line.length > 2000)
           )
             return fail();
-        } else if (typeof entry !== "string" || entry.length > 8000) return fail();
+        } else if (typeof entry !== "string" || entry.length > limit) return fail();
       }
-      if (key === "awards" && !["kementerian", "bumn", "egov"].includes(String(item.category))) return fail();
+      if (key === "awards") {
+        if (!["kementerian", "bumn", "egov"].includes(String(item.category))) return fail();
+        if (typeof item.imageUrl === "string" && item.imageUrl && !validContentAddress(item.imageUrl, true))
+          return fail();
+        if (item.year && !/^\d{4}$/.test(String(item.year))) return fail();
+        if (item.status && item.status !== "Terverifikasi Resmi") return fail();
+      }
       if (
         key === "governancePillars" &&
-        !["Building2", "FileCheck", "ShieldCheck", "Users"].includes(String(item.icon))
+        !["Building2", "FileCheck", "ShieldCheck", "Users"].includes(String(item.icon)) &&
+        !validContentAddress(String(item.icon), true)
       )
         return fail();
       if (typeof item.id === "string") {

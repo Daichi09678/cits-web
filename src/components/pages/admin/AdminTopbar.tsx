@@ -55,7 +55,7 @@ const ADMIN_PAGES: Array<{
   { title: "Portofolio & Studi Kasus", href: "/admin/portfolio", pageKey: "portfolio" },
   { title: "Klien & Partner", href: "/admin/clients", pageKey: "clients" },
   { title: "Pesan Masuk (Inbox)", href: "/admin/contact", pageKey: "contact" },
-  { title: "Tim CITS", href: "/admin/team", pageKey: "team" },
+  { title: "Anggota Tim · Tentang Kami", href: "/admin/about/team", pageKey: "team" },
   { title: "Konten Beranda", href: "/admin/landing", pageKey: "landing" },
   { title: "Tentang Kami", href: "/admin/about", pageKey: "about" },
   { title: "Profil Akun", href: "/admin/profile" },

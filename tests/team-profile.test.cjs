@@ -10,12 +10,8 @@ const Profile = load("components/pages/team/TeamProfileDialog.tsx", {
   "next/image": {
     default: ({ fill: _fill, unoptimized: _unoptimized, ...props }) => React.createElement("img", props),
   },
-  "next/link": {
-    default: ({ children, href, ...props }) => React.createElement("a", { href, ...props }, children),
-  },
-  "lucide-react": Object.fromEntries(
-    ["CalendarDays", "Mail", "ShieldCheck", "UserRound", "Users", "X"].map((icon) => [icon, () => null])
-  ),
+  "./TeamProfileDialog.module.css": { default: new Proxy({}, { get: (_, name) => String(name) }) },
+  "lucide-react": { X: () => null },
 }).default;
 
 const member = { id: "member-1", name: "Rina", position: "Lead Engineer", teamName: "Platform", photoUrl: null };
@@ -28,20 +24,23 @@ test("public profile uses the selected member's saved identity, team and descrip
   assert.match(html, /aria-describedby=/);
   assert.match(html, />Rina<\/h2>/);
   assert.match(html, /Lead Engineer/);
-  assert.match(html, /Tim: Platform/);
+  assert.match(html, /<dt>Tim:<\/dt> <dd>Platform<\/dd>/);
   assert.match(html, /Pengembangan platform\.\n\n&lt;script&gt;/);
   assert.doesNotMatch(html, /<script>/);
   assert.match(html, /Tutup detail profil/);
 });
 
-test("profile dialogs retain empty-description fallbacks and omit the example badge", () => {
-  assert.match(render(), /Deskripsi anggota ini belum tersedia/);
-  assert.match(render({ description: "  " }), /Deskripsi anggota ini belum tersedia/);
-  assert.match(render({ teamName: "" }), /Tim: Belum ditentukan/);
-  assert.doesNotMatch(render({ isDemo: true, showDemoOnAbout: true }), /Profil ilustrasi/);
-  assert.doesNotMatch(render(), /Profil ilustrasi/);
-  assert.doesNotMatch(render(), /Bidang keahlian|Peran dalam proyek|Fokus layanan|Ketersediaan/);
-  assert.doesNotMatch(render(), /Hubungi Tim CITS/);
+test("profile dialogs omit empty sections and show initials when a photo is missing", () => {
+  const html = render({
+    description: "  ",
+    teamName: "",
+    expertise: ["  "],
+    projectRoles: ["  "],
+    isDemo: true,
+    showDemoOnAbout: true,
+  });
+  assert.doesNotMatch(html, /aria-describedby=|<section|<dl|Profil ilustrasi|Hubungi Tim CITS/);
+  assert.match(html, /<span class="initials" aria-hidden="true">R<\/span>/);
 });
 
 test("all built-in examples have full details and legacy samples keep saved edits", () => {
@@ -78,21 +77,8 @@ test("optional profile fields survive validation and render as saved content", (
   assert.equal(parsed.value.serviceFocus, "Pengembangan Aplikasi");
   assert.equal(parseTeamMember({ ...input, projectRoles: ["x".repeat(301)] }).ok, false);
   const html = render(parsed.value);
-  const AdminDetails = load("components/admin/team/TeamMemberDetails.tsx", {
-    "react/jsx-runtime": require("react/jsx-runtime"),
-    "next/image": { default: () => null },
-    "lucide-react": { Pencil: () => null, UserRound: () => null },
-    "@/lib/team": { isPublicTeamMember: () => true },
-    "./TeamDialog": { default: ({ children }) => children, teamPrimary: "", teamSecondary: "" },
-  }).default;
-  const adminHtml = renderToStaticMarkup(
-    React.createElement(AdminDetails, { member: { ...member, ...parsed.value }, titleId: "test-detail-title" })
-  );
-  assert.match(adminHtml, /Tentang anggota/);
-  assert.match(adminHtml, /Bidang keahlian/);
-  assert.match(adminHtml, /Peran dalam proyek/);
-  assert.match(adminHtml, /Arsitektur Sistem/);
-  assert.match(adminHtml, /Meninjau rancangan teknis/);
+  assert.match(html, /<h3[^>]*>Bidang Keahlian<\/h3><p>Arsitektur Sistem<\/p>/);
+  assert.match(html, /<h3[^>]*>Peran dalam Proyek<\/h3><ul[^>]*><li>Meninjau rancangan teknis<\/li><\/ul>/);
   for (const text of [
     "Arsitektur Sistem",
     "Meninjau rancangan teknis",

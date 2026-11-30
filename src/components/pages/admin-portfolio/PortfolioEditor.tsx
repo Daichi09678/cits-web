@@ -3,7 +3,7 @@ import { BackOfficeButton as Button } from "@/components/ui/Button";
 import FormFeedback from "@/components/ui/FormFeedback";
 
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
-import { CheckCircle2, ChevronRight, ExternalLink, Info, LoaderCircle, Save } from "lucide-react";
+import { CheckCircle2, ChevronRight, Info, LoaderCircle, Save } from "lucide-react";
 import { useAdminAuth } from "@/lib/auth";
 import { canPerformAction } from "@/lib/internalAccess";
 import { usePublicPageContent } from "@/lib/publicPageContentClient";
@@ -151,14 +151,6 @@ export default function PortfolioEditor({
             Ada perubahan konten yang belum disimpan. Draft tetap tersedia saat berpindah section.
           </FormFeedback>
         )}
-        <a
-          href="/portfolio"
-          target="_blank"
-          rel="noreferrer"
-          className="mt-4 inline-flex min-h-10 items-center gap-2 text-xs font-semibold text-slate-600 hover:text-accent dark:text-slate-300 dark:hover:text-orange-300"
-        >
-          <ExternalLink className="size-3.5" /> Lihat Halaman Portofolio
-        </a>
       </aside>
       <div
         ref={panelRef}
@@ -193,7 +185,7 @@ export default function PortfolioEditor({
         {management ? (
           <div className="min-w-0 space-y-5 p-4 sm:p-6">{children}</div>
         ) : (
-          <form onSubmit={submit} aria-labelledby="portfolio-section-title" className="min-w-0 p-5 sm:p-6">
+          <form onSubmit={submit} aria-labelledby="portfolio-section-title" className="@container min-w-0 p-5 sm:p-6">
             {loading && (
               <FormFeedback tone="info" className="mb-4 flex items-center gap-2">
                 <LoaderCircle aria-hidden="true" className="size-4 shrink-0 animate-spin motion-reduce:animate-none" />

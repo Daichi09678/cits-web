@@ -73,10 +73,14 @@ test("empty or missing internal permissions hide content pages and empty sidebar
   assert.deepEqual(sidebarLinks(null).links, ["/admin"]); // Only the brand link renders before authentication.
 });
 
-test("superadmin retains every sidebar page without explicit page assignments", () => {
+test("sidebar groups team management under About and preserves entry for team-only users", () => {
   const { links } = sidebarLinks(superadmin);
-  assert.equal(links.length, access.EDITABLE_PAGES.length + 3);
-  for (const page of access.EDITABLE_PAGES) assert.ok(links.includes(page.href));
+  for (const page of access.EDITABLE_PAGES.filter(({ key }) => key !== "team")) assert.ok(links.includes(page.href));
+  assert.ok(!links.includes("/admin/team"));
+  assert.ok(!links.includes("/admin/about/team"));
+  const teamOnly = sidebarLinks({ role: "Admin Internal", permissions: { team: ["view"] } });
+  assert.ok(teamOnly.links.includes("/admin/about/team"));
+  assert.ok(!teamOnly.links.includes("/admin/about"));
 });
 
 test("sidebar carries the signed-in identity at the bottom and is the only profile entry point", () => {
@@ -174,5 +178,8 @@ test("access checks keep empty assignments restricted and legacy landing URLs pr
   }
   assert.equal(access.canAccessPage(null, "products"), false);
   assert.equal(access.getPageKeyFromPathname("/admin/landing/section"), "landing");
+  assert.equal(access.getPageKeyFromPathname("/admin/about/team"), "team");
+  assert.equal(access.getPageKeyFromPathname("/admin/team"), "team");
+  assert.equal(access.getPageKeyFromPathname("/admin/about"), "about");
   assert.equal(access.getPageKeyFromPathname("/admin/services-other"), null);
 });

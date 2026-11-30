@@ -1,5 +1,7 @@
 import type { PublicPageDefinition } from "@/lib/publicPageContent";
 
+const awardDocumentDefaults = { imageUrl: "", year: "", status: "", detailDescription: "" };
+
 export const publicPageDefinitions = {
   about: {
     title: "Tentang Kami",
@@ -573,111 +575,169 @@ export const publicPageDefinitions = {
         items: [
           {
             id: "award-1",
+            ...awardDocumentDefaults,
             title: "BI & EIS for SPIPISE",
             issuer: "Badan Koordinasi Penanaman Modal RI",
             badge: "Kementerian / BKPM",
             category: "kementerian",
             description:
               "Sertifikat pengembangan Business Intelligence dan Executive Information System untuk pemantauan perizinan modal nasional secara real-time.",
+            projectScope: [
+              "Mengembangkan Business Intelligence dan dasbor eksekutif untuk SPIPISE.",
+              "Mendukung pemantauan perizinan penanaman modal secara real-time.",
+            ],
           },
           {
             id: "award-2",
+            ...awardDocumentDefaults,
             title: "5 Tahun Operasional Simbakar",
             issuer: "PT Indonesia Power (PLN Nusantara Power)",
             badge: "BUMN Energi",
             category: "bumn",
             description:
               "Apresiasi atas keandalan operasional Sistem Informasi Bahan Bakar PLTU Suralaya selama 5 tahun berturut-turut tanpa insiden sistemik.",
+            projectScope: [
+              "Memantau pasokan dan inventaris bahan bakar PLTU Suralaya.",
+              "Mendukung rekonsiliasi pasokan dan pelaporan audit logistik energi.",
+            ],
           },
           {
             id: "award-3",
+            ...awardDocumentDefaults,
             title: "Situng Pilgub Jawa Barat 2008",
             issuer: "KPU Provinsi Jawa Barat",
             badge: "Penyelenggara Pemilu",
             category: "egov",
             description:
               "Sertifikat keberhasilan rekayasa portal web dan Sistem Informasi Perhitungan Suara Pilgub Jawa Barat secara transparan dan akuntabel.",
+            projectScope: [
+              "Mengembangkan portal web dan sistem informasi penghitungan suara Pilgub Jawa Barat.",
+              "Mendukung transparansi dan akuntabilitas publik dalam penyajian hasil penghitungan.",
+            ],
+            year: "2008",
           },
           {
             id: "award-4",
+            ...awardDocumentDefaults,
             title: "e-Governance Award Nasional",
             issuer: "Badan Pengembangan SIT Daerah Prov. Jabar",
             badge: "Penghargaan Nasional",
             category: "egov",
             description:
               "Penghargaan e-Governance Award Provinsi Tingkat Nasional atas kontribusi pengembangan tata kelola pemerintahan digital terintegrasi.",
+            projectScope: ["Mendukung pengembangan tata kelola pemerintahan digital yang terintegrasi."],
           },
           {
             id: "award-5",
+            ...awardDocumentDefaults,
             title: "Juara 2 Lomba Website SKPD",
             issuer: "Departemen Pertanian RI",
             badge: "Kementerian Pertanian",
             category: "kementerian",
             description:
               "Penghargaan peringkat kedua dalam ajang seleksi portal informasi unit kerja se-Indonesia lingkup kementerian untuk keterbukaan publik.",
+            projectScope: [
+              "Mengembangkan portal informasi unit kerja di lingkungan Departemen Pertanian.",
+              "Mendukung keterbukaan informasi kepada publik.",
+            ],
           },
           {
             id: "award-6",
+            ...awardDocumentDefaults,
             title: "Sistem Informasi Diklat BPSDM",
             issuer: "BPSDM Kementerian ESDM RI",
             badge: "Kementerian ESDM",
             category: "kementerian",
             description:
               "Sertifikat pengembangan modul terintegrasi SIA, eLearning, DUPAK Online, dan platform kerja sama kelembagaan aparatur energi.",
+            projectScope: [
+              "Mengembangkan modul SIA, eLearning, dan DUPAK Online dalam satu sistem.",
+              "Mendukung kerja sama kelembagaan aparatur sektor energi.",
+            ],
           },
           {
             id: "award-7",
+            ...awardDocumentDefaults,
             title: "Portal Data Kelautan Nasional",
             issuer: "BPPT / BRIN",
             badge: "Riset & Inovasi",
             category: "kementerian",
             description:
               "Sertifikat pengembangan portal pertukaran data oseanografi nasional berbasis visualisasi peta geospasial interaktif dan katalog terpusat.",
+            projectScope: [
+              "Menyediakan katalog terpusat untuk pertukaran data oseanografi.",
+              "Menyajikan data melalui peta geospasial interaktif.",
+            ],
           },
           {
             id: "award-8",
+            ...awardDocumentDefaults,
             title: "Sistem Informasi Kepegawaian",
             issuer: "Mahkamah Agung RI",
             badge: "Lembaga Yudikatif",
             category: "kementerian",
             description:
               "Sertifikat peningkatan dan optimalisasi arsitektur Sistem Informasi Kepegawaian (SIMKEP) bagi seluruh satuan kerja pengadilan se-Indonesia.",
+            projectScope: [
+              "Mengoptimalkan arsitektur Sistem Informasi Kepegawaian (SIMKEP).",
+              "Mendukung pengelolaan data aparatur di satuan kerja pengadilan.",
+            ],
           },
           {
             id: "award-9",
+            ...awardDocumentDefaults,
             title: "SIMLALA Pelayanan Publik",
             issuer: "Kementerian Perhubungan RI",
             badge: "Pelayanan Publik",
             category: "bumn",
             description:
               "Sertifikat rekayasa ulang dan pemeliharaan platform Manajemen Lalu Lintas Angkutan Laut untuk percepatan perizinan operasional kapal.",
+            projectScope: [
+              "Merekayasa ulang dan memelihara platform manajemen lalu lintas angkutan laut.",
+              "Mendukung percepatan perizinan operasional kapal.",
+            ],
           },
           {
             id: "award-10",
+            ...awardDocumentDefaults,
             title: "E-PNBP Minerba & Operasional TI",
             issuer: "Kementerian ESDM RI",
             badge: "Pendapatan Negara",
             category: "kementerian",
             description:
               "Sertifikat penyediaan helpdesk dan rekayasa modul transaksi sistem pelaporan penerimaan negara bukan pajak sektor pertambangan minerba.",
+            projectScope: [
+              "Menyediakan layanan helpdesk untuk operasional sistem.",
+              "Mengembangkan modul transaksi pelaporan penerimaan negara bukan pajak sektor minerba.",
+            ],
           },
           {
             id: "award-11",
+            ...awardDocumentDefaults,
             title: "Portal Pos & Informatika serta DRC",
             issuer: "Kementerian Kominfo RI",
             badge: "Regulasi & Kominfo",
             category: "egov",
             description:
               "Sertifikat pengembangan portal pelaporan penyelenggaraan pos dan informatika beserta infrastruktur Disaster Recovery Center (DRC).",
+            projectScope: [
+              "Mengembangkan portal pelaporan penyelenggaraan pos dan informatika.",
+              "Menyiapkan infrastruktur pemulihan bencana (DRC).",
+            ],
           },
           {
             id: "award-12",
+            ...awardDocumentDefaults,
             title: "Integrasi Satu Data & Kepatuhan SPBE",
             issuer: "Kementerian Investasi / BKPM RI",
             badge: "Satu Data & SPBE",
             category: "kementerian",
             description:
               "Sertifikat perancangan arsitektur integrasi Satu Data Investasi dan kepatuhan interoperabilitas sistem pemerintahan berbasis elektronik nasional.",
+            projectScope: [
+              "Merancang arsitektur integrasi Satu Data Investasi.",
+              "Mendukung interoperabilitas dalam kerangka Sistem Pemerintahan Berbasis Elektronik (SPBE).",
+            ],
           },
         ],
       },
