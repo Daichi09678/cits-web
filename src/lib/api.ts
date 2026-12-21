@@ -12,19 +12,27 @@ function getHeaders(token?: string): HeadersInit {
   };
   if (token) {
     headers["Authorization"] = `Bearer ${token}`;
-  } else if (typeof window !== "undefined") {
-    const savedToken = localStorage.getItem("cits_jwt_token");
-    if (savedToken) {
-      headers["Authorization"] = `Bearer ${savedToken}`;
-    }
   }
   return headers;
+}
+
+function hasStoredAdminSession(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return Boolean(localStorage.getItem("cits_admin_session"));
+  } catch {
+    return false;
+  }
 }
 
 async function fetchCatalog(path: string, adminQuery: string | null) {
   const url = `${API_URL}/${path}`;
   if (adminQuery) {
-    const response = await fetch(`${url}?${adminQuery}`, { headers: getHeaders(), cache: "no-store" });
+    const response = await fetch(`${url}?${adminQuery}`, {
+      headers: getHeaders(),
+      credentials: "same-origin",
+      cache: "no-store",
+    });
     if (response.status !== 401 && response.status !== 403) return response;
   }
   return fetch(url, { cache: "no-store" });
@@ -74,14 +82,23 @@ export const citsApi = {
     const res = await fetch(`${API_URL}/auth/login`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
+      credentials: "same-origin",
       body: JSON.stringify({ email, password: pass }),
     });
     return res.json();
   },
 
+  async logout() {
+    await fetch(`${API_URL}/auth/logout`, {
+      method: "POST",
+      credentials: "same-origin",
+    });
+  },
+
   async getMe(token?: string) {
     const res = await fetch(`${API_URL}/auth/me`, {
       headers: getHeaders(token),
+      credentials: "same-origin",
       cache: "no-store",
     });
     return { ...(await res.json()), status: res.status };
@@ -95,7 +112,7 @@ export const citsApi = {
   },
 
   async getAllProducts() {
-    const res = await fetchCatalog("products", "Authorization" in getHeaders() ? "all=true" : null);
+    const res = await fetchCatalog("products", hasStoredAdminSession() ? "all=true" : null);
     if (!res.ok) throw new Error(`API getAllProducts failed: ${res.status}`);
     const json = await res.json();
     if (!json?.success || !Array.isArray(json.data)) throw new Error("Invalid products response");

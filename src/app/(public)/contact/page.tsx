@@ -634,7 +634,7 @@ function ContactPageContent({
                               </FieldLabel>
                               <CustomSelect
                                 labelledBy="service-select-label"
-                                placeholder="Pilih layanan yang dibutuhkan (opsional)"
+                                placeholder="Pilih layanan (opsional)"
                                 options={effectiveServiceOptions}
                                 value={selectedService}
                                 onChange={(val) => setSelectedService(val)}

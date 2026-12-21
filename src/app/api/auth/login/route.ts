@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { siteConfig } from "@/config/siteConfig";
 import { authenticateInternalAccount } from "@/lib/internalAccountsServer";
-import { issueAdminToken } from "@/lib/apiAuth";
+import { attachAdminCookie, issueAdminToken } from "@/lib/apiAuth";
 import { getAdminProfile } from "@/lib/profileServer";
 import { DEFAULT_AVATAR } from "@/lib/profile";
 import { matchesBootstrapAdminPassword, verifyAdminCredential } from "@/lib/passwordServer";
@@ -36,28 +36,32 @@ export async function POST(req: Request) {
       });
       const displayName = profile.displayName || internalAuth.account.name;
 
-      return NextResponse.json({
-        success: true,
-        token: issueAdminToken({
-          sub: internalAuth.account.id,
-          email: internalAuth.account.email,
-          name: displayName,
-          role: "internal",
-          pageAccess: internalAuth.account.pageAccess,
-          permissions: internalAuth.account.permissions,
-        }),
-        user: {
-          id: internalAuth.account.id,
-          name: displayName,
-          email: internalAuth.account.email,
-          role: "Admin Internal",
-          avatar: profile.avatarUrl,
-          jobTitle: profile.jobTitle || "Admin Internal",
-          pageAccess: internalAuth.account.pageAccess,
-          permissions: internalAuth.account.permissions,
-          isInternal: true,
-        },
+      const token = issueAdminToken({
+        sub: internalAuth.account.id,
+        email: internalAuth.account.email,
+        name: displayName,
+        role: "internal",
+        pageAccess: internalAuth.account.pageAccess,
+        permissions: internalAuth.account.permissions,
       });
+
+      return attachAdminCookie(
+        NextResponse.json({
+          success: true,
+          user: {
+            id: internalAuth.account.id,
+            name: displayName,
+            email: internalAuth.account.email,
+            role: "Admin Internal",
+            avatar: profile.avatarUrl,
+            jobTitle: profile.jobTitle || "Admin Internal",
+            pageAccess: internalAuth.account.pageAccess,
+            permissions: internalAuth.account.permissions,
+            isInternal: true,
+          },
+        }),
+        token
+      );
     }
 
     if (internalAuth?.status === "inactive") {
@@ -115,11 +119,13 @@ export async function POST(req: Request) {
       jobTitle: profile.jobTitle || "Superadmin",
     };
 
-    return NextResponse.json({
-      success: true,
-      token,
-      user,
-    });
+    return attachAdminCookie(
+      NextResponse.json({
+        success: true,
+        user,
+      }),
+      token
+    );
   } catch (e: any) {
     return NextResponse.json({ success: false, message: e.message }, { status: 500 });
   }
