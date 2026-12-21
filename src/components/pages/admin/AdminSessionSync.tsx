@@ -27,10 +27,10 @@ export default function AdminSessionSync() {
         return;
       }
       pending = true;
-      const token = localStorage.getItem("cits_jwt_token");
+      const sessionSnapshot = localStorage.getItem(siteConfig.admin.sessionKey);
       try {
-        const result = await citsApi.getMe(token || undefined);
-        if (cancelled || token !== localStorage.getItem("cits_jwt_token")) return;
+        const result = await citsApi.getMe();
+        if (cancelled || sessionSnapshot !== localStorage.getItem(siteConfig.admin.sessionKey)) return;
         if (result.success && result.user) {
           if (refreshQueued) return;
           const updated = {
