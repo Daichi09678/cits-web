@@ -11,7 +11,7 @@
   inset: 0;
   width: calc(100% - 1.5rem);
   max-width: 36rem;
-  max-height: none;
+  max-height: calc(100dvh - 1.5rem);
   margin: auto;
   overflow: hidden;
   border: 1px solid var(--profile-border);

@@ -14,7 +14,7 @@ export default function AboutAdminLayout({ children }: { children: ReactNode }) 
         title="Manajemen Tentang Kami"
         description="Kelola profil perusahaan, sertifikasi, legalitas, dan anggota tim."
       />
-      <AboutContentEditor teamSelected={pathname === "/admin/about/team"} teamPanel={children} />
+      <AboutContentEditor teamSelected={Boolean(pathname?.startsWith("/admin/about/team"))} teamPanel={children} />
     </div>
   );
 }

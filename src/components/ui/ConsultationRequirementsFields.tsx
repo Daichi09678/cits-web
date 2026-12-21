@@ -46,64 +46,76 @@ export default function ConsultationRequirementsFields({
         <p className={hintClass}>{purposeHints[value.purpose]}</p>
       </div>
 
-      <div>
-        <FieldLabel htmlFor="consultation-outcome" fieldSize="md">
-          Hasil yang Diharapkan (opsional)
-        </FieldLabel>
-        <Textarea
-          id="consultation-outcome"
-          rows={2}
-          maxLength={2000}
-          value={value.expectedOutcome}
-          onChange={(event) => onChange({ ...value, expectedOutcome: event.target.value })}
-          placeholder="Contoh: ingin mempercepat pencarian arsip dan membatasi akses dokumen per divisi."
-          fieldSize="md"
-        />
-      </div>
+      <details
+        open={
+          Boolean(value.expectedOutcome || value.currentSystem || value.timeline || value.usageEstimate) || undefined
+        }
+        className="rounded-xl border border-slate-200/90 bg-slate-50/70 p-4 dark:border-white/10 dark:bg-white/[0.02]"
+      >
+        <summary className="cursor-pointer text-sm font-semibold text-gray-800 dark:text-white/90">
+          Rincian tambahan: hasil, sistem saat ini, target waktu, &amp; estimasi (opsional)
+        </summary>
+        <div className="mt-4 space-y-4 sm:space-y-5">
+          <div>
+            <FieldLabel htmlFor="consultation-outcome" fieldSize="md">
+              Hasil yang Diharapkan (opsional)
+            </FieldLabel>
+            <Textarea
+              id="consultation-outcome"
+              rows={2}
+              maxLength={2000}
+              value={value.expectedOutcome}
+              onChange={(event) => onChange({ ...value, expectedOutcome: event.target.value })}
+              placeholder="Contoh: ingin mempercepat pencarian arsip dan membatasi akses dokumen per divisi."
+              fieldSize="md"
+            />
+          </div>
 
-      <div>
-        <FieldLabel htmlFor="consultation-current" fieldSize="md">
-          Sistem / Cara Kerja Saat Ini (opsional)
-        </FieldLabel>
-        <Textarea
-          id="consultation-current"
-          rows={2}
-          maxLength={2000}
-          value={value.currentSystem}
-          onChange={(event) => onChange({ ...value, currentSystem: event.target.value })}
-          placeholder="Contoh: masih menggunakan Excel, arsip fisik, atau aplikasi lama yang perlu diintegrasikan."
-          fieldSize="md"
-        />
-      </div>
+          <div>
+            <FieldLabel htmlFor="consultation-current" fieldSize="md">
+              Sistem / Cara Kerja Saat Ini (opsional)
+            </FieldLabel>
+            <Textarea
+              id="consultation-current"
+              rows={2}
+              maxLength={2000}
+              value={value.currentSystem}
+              onChange={(event) => onChange({ ...value, currentSystem: event.target.value })}
+              placeholder="Contoh: masih menggunakan Excel, arsip fisik, atau aplikasi lama yang perlu diintegrasikan."
+              fieldSize="md"
+            />
+          </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 sm:gap-5">
-        <div>
-          <FieldLabel htmlFor="consultation-timeline" fieldSize="md">
-            Target Waktu (opsional)
-          </FieldLabel>
-          <Input
-            fieldSize="md"
-            id="consultation-timeline"
-            type="date"
-            value={value.timeline}
-            onChange={(event) => onChange({ ...value, timeline: event.target.value })}
-            className="[color-scheme:light] dark:[color-scheme:dark]"
-          />
+          <div className="grid gap-4 sm:grid-cols-2 sm:gap-5">
+            <div>
+              <FieldLabel htmlFor="consultation-timeline" fieldSize="md">
+                Target Waktu (opsional)
+              </FieldLabel>
+              <Input
+                fieldSize="md"
+                id="consultation-timeline"
+                type="date"
+                value={value.timeline}
+                onChange={(event) => onChange({ ...value, timeline: event.target.value })}
+                className="[color-scheme:light] dark:[color-scheme:dark]"
+              />
+            </div>
+            <div>
+              <FieldLabel htmlFor="consultation-usage" fieldSize="md">
+                Perkiraan Penggunaan (opsional)
+              </FieldLabel>
+              <Input
+                fieldSize="md"
+                id="consultation-usage"
+                maxLength={200}
+                value={value.usageEstimate}
+                onChange={(event) => onChange({ ...value, usageEstimate: event.target.value })}
+                placeholder="Contoh: 20 pengguna, 5.000 dokumen"
+              />
+            </div>
+          </div>
         </div>
-        <div>
-          <FieldLabel htmlFor="consultation-usage" fieldSize="md">
-            Perkiraan Penggunaan (opsional)
-          </FieldLabel>
-          <Input
-            fieldSize="md"
-            id="consultation-usage"
-            maxLength={200}
-            value={value.usageEstimate}
-            onChange={(event) => onChange({ ...value, usageEstimate: event.target.value })}
-            placeholder="Contoh: 20 pengguna, 5.000 dokumen"
-          />
-        </div>
-      </div>
+      </details>
     </fieldset>
   );
 }

@@ -6,8 +6,7 @@ export default function ServiceCaseStudyLinks({ ids, studies }: { ids: string[];
   const related = studies.filter((study) => selected.has(study.id) && study.isActive !== false);
   const linkClass =
     "inline-flex min-h-11 items-center rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50 dark:border-white/15 dark:text-white dark:hover:bg-white/5";
-  if (related.length === 0)
-    return <p className="py-2 text-xs text-slate-500 dark:text-slate-400">Studi kasus terkait belum dipublikasikan.</p>;
+  if (related.length === 0) return null;
   if (related.length === 1)
     return (
       <Link href={`/portfolio/${encodeURIComponent(related[0].id)}`} className={linkClass}>

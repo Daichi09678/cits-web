@@ -54,7 +54,7 @@ const Card = load("components/ui/TeamDirectoryCard.tsx", {
 const { TeamDirectory } = load("components/ui/TeamDirectory.tsx", {
   react: React,
   "react/jsx-runtime": require("react/jsx-runtime"),
-  "lucide-react": { Search: () => null, Users: () => null },
+  "lucide-react": { Search: () => null, Users: () => null, X: () => null },
   "@/components/ui/TeamDirectoryCard": { default: Card },
   "@/components/pages/team/TeamProfileDialog": { default: () => null },
   "@/lib/teamClient": {},
@@ -71,13 +71,15 @@ const render = (props = {}) =>
     })
   );
 
-test("directory displays members directly without search controls or hidden members", () => {
+test("directory displays published members with search input and hides private members", () => {
   const html = render();
   assert.equal((html.match(/<article/g) || []).length, 2);
   assert.match(html, /2 anggota ditampilkan/);
   assert.match(html, /Menampilkan 2 dari 2 anggota/);
+  assert.match(html, /role="search"/);
+  assert.match(html, /type="search"/);
   assert.match(html, /Engineer/);
-  assert.doesNotMatch(html, /role="search"|<select|Cari atau filter anggota tim|Profil berlabel Data contoh/);
+  assert.doesNotMatch(html, /<h2|Kenali tim kami|<select|Profil berlabel Data contoh/);
   assert.doesNotMatch(html, /Private|Internal|Data contoh/);
   const updated = render({ members: [{ ...members[0], name: "Nama diperbarui", position: "Jabatan diperbarui" }] });
   assert.match(updated, /Nama diperbarui/);

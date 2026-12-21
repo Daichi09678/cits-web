@@ -83,4 +83,10 @@ test("footer publishes edited company/contact content without duplicating navbar
   assert.match(edited, /NIB 123456/);
   assert.match(edited, /Chat dengan tim/);
   assert.doesNotMatch(renderFooter([], { ...contact, phone: "" }), /href="tel:/);
+  const { normalizeTaglineSeparator } = load("lib/footerContent.ts");
+  assert.equal(
+    normalizeTaglineSeparator("Cipta Integrasi Teknologi Solusi ? Mitra Strategis Sejak 2006"),
+    "Cipta Integrasi Teknologi Solusi — Mitra Strategis Sejak 2006"
+  );
+  assert.equal(normalizeTaglineSeparator("Siap berkolaborasi? Hubungi kami"), "Siap berkolaborasi? Hubungi kami");
 });
