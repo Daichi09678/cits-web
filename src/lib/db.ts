@@ -823,7 +823,8 @@ export const DbRepo = {
           const r = rows[0];
           return {
             title: r.title,
-            subtitle: r.subtitle,
+            subtitle:
+              typeof r.subtitle === "string" ? r.subtitle.replace(/(\S)\s+\?\s+(\S)/g, "$1 — $2") : r.subtitle,
             story: r.story,
             vision: r.vision,
             mission: asJson(r.mission, memoryDb.aboutData.mission),

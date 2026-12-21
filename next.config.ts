@@ -16,6 +16,16 @@ const nextConfig: NextConfig = {
     root: projectRoot,
   },
   outputFileTracingRoot: projectRoot,
+  async redirects() {
+    return [
+      { source: "/tim", destination: "/about#tim-kami", permanent: true },
+      { source: "/tentang-kami", destination: "/about", permanent: true },
+      { source: "/portofolio", destination: "/portfolio", permanent: true },
+      { source: "/layanan", destination: "/services", permanent: true },
+      { source: "/produk", destination: "/products", permanent: true },
+      { source: "/hubungi-kami", destination: "/contact", permanent: true },
+    ];
+  },
   onDemandEntries: {
     maxInactiveAge: 10 * 60 * 1000,
     pagesBufferLength: 16,

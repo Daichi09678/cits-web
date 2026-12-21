@@ -68,6 +68,7 @@ export function useTeamMembers(admin = false) {
     };
     const timer = window.setInterval(refresh, 10000);
     window.addEventListener(eventName, refreshAfterEdit);
+    if (admin) window.addEventListener("cits-auth-changed", refreshAfterEdit);
     window.addEventListener("storage", onStorage);
     window.addEventListener("focus", refresh);
     document.addEventListener("visibilitychange", refresh);
@@ -76,11 +77,12 @@ export function useTeamMembers(admin = false) {
       cancelPending();
       window.clearInterval(timer);
       window.removeEventListener(eventName, refreshAfterEdit);
+      if (admin) window.removeEventListener("cits-auth-changed", refreshAfterEdit);
       window.removeEventListener("storage", onStorage);
       window.removeEventListener("focus", refresh);
       document.removeEventListener("visibilitychange", refresh);
     };
-  }, [reload, cancelPending]);
+  }, [admin, reload, cancelPending]);
 
   return { members, setMembers, loading, error, reload };
 }

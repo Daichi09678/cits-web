@@ -62,4 +62,15 @@ test("existing team URLs redirect to the integrated company section", () => {
   }).default;
   assert.throws(() => TeamPage(), /NEXT_REDIRECT/);
   assert.deepEqual(calls, ["/about#tim-kami"]);
+  const timCalls = [];
+  const TimPage = load("app/(public)/tim/page.tsx", {
+    "next/navigation": {
+      permanentRedirect: (url) => {
+        timCalls.push(url);
+        throw new Error("NEXT_REDIRECT");
+      },
+    },
+  }).default;
+  assert.throws(() => TimPage(), /NEXT_REDIRECT/);
+  assert.deepEqual(timCalls, ["/about#tim-kami"]);
 });

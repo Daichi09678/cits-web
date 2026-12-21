@@ -33,7 +33,8 @@ test("single and multiple related studies open the exact project detail using sa
   assert.match(multiple, /href="\/portfolio\/cs-2"/);
   assert.doesNotMatch(multiple, /hidden|removed/);
   assert.match(render(["cs-1"], [{ ...studies[0], title: "Judul yang diganti" }]), /href="\/portfolio\/cs-1"/);
-  assert.doesNotMatch(render(["hidden", "removed"]), /href=/);
+  assert.equal(render(["hidden", "removed"]), "");
+  assert.equal(render([]), "");
 });
 
 test("service validation persists stable study references and permits an explicitly empty catalog", () => {

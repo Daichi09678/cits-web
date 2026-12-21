@@ -51,6 +51,7 @@ export default function TeamProfileDialog({ member, onClose }: { member: TeamMem
   return (
     <dialog
       ref={ref}
+      role="dialog"
       aria-labelledby={titleId}
       aria-describedby={description ? descriptionId : undefined}
       aria-modal="true"

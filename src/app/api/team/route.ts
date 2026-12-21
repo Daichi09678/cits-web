@@ -5,7 +5,8 @@ import { isPublicTeamMember, parseTeamMember } from "@/lib/team";
 import { TeamRepo } from "@/lib/teamServer";
 
 export async function GET(req: Request) {
-  const admin = new URL(req.url).searchParams.get("admin") === "1";
+  const params = new URL(req.url).searchParams;
+  const admin = params.get("admin") === "1" || params.get("all") === "1";
   if (admin) {
     const denied = await requireAdmin(req, "team", "view");
     if (denied) return denied;

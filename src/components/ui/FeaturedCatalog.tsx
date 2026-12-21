@@ -279,8 +279,8 @@ export default function FeaturedCatalog({
                         onChange={() => setSelectedId(item.id)}
                         className="peer sr-only"
                       />
-                      <span className="flex items-center gap-3 rounded-lg border border-slate-200 bg-white p-3 transition hover:border-orange-300 hover:bg-orange-50/30 peer-checked:border-orange-500 peer-checked:bg-orange-50/60 peer-focus-visible:ring-4 peer-focus-visible:ring-orange-500/20 dark:border-white/10 dark:bg-white/[0.02] dark:hover:border-orange-500/50 dark:hover:bg-orange-500/5 dark:peer-checked:border-orange-500 dark:peer-checked:bg-orange-500/10">
-                        <span className="h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-slate-100 dark:bg-white/5">
+                      <span className="flex items-center gap-3.5 rounded-lg border border-slate-200 bg-white p-3 transition hover:border-orange-300 hover:bg-orange-50/30 peer-checked:border-orange-500 peer-checked:bg-orange-50/60 peer-focus-visible:ring-4 peer-focus-visible:ring-orange-500/20 dark:border-white/10 dark:bg-white/[0.02] dark:hover:border-orange-500/50 dark:hover:bg-orange-500/5 dark:peer-checked:border-orange-500 dark:peer-checked:bg-orange-500/10">
+                        <span className="h-16 w-24 shrink-0 overflow-hidden rounded-lg border border-slate-200/70 bg-slate-100 sm:h-[4.5rem] sm:w-28 dark:border-white/10 dark:bg-white/5">
                           {item.kind === "Produk" ? (
                             <ProductPhoto image={item.image} name={item.title} className="h-full" />
                           ) : (
@@ -344,6 +344,15 @@ export default function FeaturedCatalog({
             <div className="min-w-0 bg-white p-4 sm:p-6 dark:bg-[#1A1A2E]" data-testid="selected-catalog-detail">
               {selected ? (
                 <div key={selected.id}>
+                  {selected.image && (
+                    <div className="mb-4 aspect-[16/9] max-h-52 w-full overflow-hidden rounded-xl border border-slate-200/80 bg-slate-100 dark:border-white/10 dark:bg-white/5">
+                      {selected.kind === "Produk" ? (
+                        <ProductPhoto image={selected.image} name={selected.title} className="h-full" />
+                      ) : (
+                        <ServicePhoto image={selected.image} name={selected.title} className="h-full" />
+                      )}
+                    </div>
+                  )}
                   <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
                     <div className="min-w-0 flex-1 basis-40">
                       <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">

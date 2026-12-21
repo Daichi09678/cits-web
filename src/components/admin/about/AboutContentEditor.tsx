@@ -36,8 +36,8 @@ export default function AboutContentEditor({
   const { actions } = useCitsStore();
   const { content, loading: contentLoading, loadError, save: saveContent, retryLoad } = usePublicPageContent("about");
   const [profileBase, setProfileBase] = useState<AboutData | null>(null);
-  const [profileLoading, setProfileLoading] = useState(true);
   const [profileError, setProfileError] = useState("");
+  const profileLoading = canViewAbout && !teamSelected && !profileBase && !profileError;
   const [selected, setSelected] = useState(sections[0].key);
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [draftContent, setDraftContent] = useState<PublicPageContent | null>(null);
@@ -48,7 +48,7 @@ export default function AboutContentEditor({
   const [saved, setSaved] = useState(false);
   const pending = useRef(false);
   useEffect(() => {
-    if (!canViewAbout) return;
+    if (!canViewAbout || teamSelected || profileBase) return;
     let cancelled = false;
     void citsApi
       .getAboutData()
@@ -56,19 +56,17 @@ export default function AboutContentEditor({
         if (cancelled) return;
         if (!data || !Array.isArray(data.mission) || !Array.isArray(data.stats))
           throw new Error("Profil perusahaan belum dapat dimuat. Silakan coba lagi.");
+        setProfileError("");
         setProfileBase(data);
       })
       .catch((error) => {
         if (!cancelled)
           setProfileError(error instanceof Error ? error.message : "Profil perusahaan belum dapat dimuat.");
-      })
-      .finally(() => {
-        if (!cancelled) setProfileLoading(false);
       });
     return () => {
       cancelled = true;
     };
-  }, [canViewAbout]);
+  }, [canViewAbout, teamSelected, profileBase]);
   const data = draftContent || content;
   const profile = draftProfile || profileBase;
   const dirty = draftContent !== null || draftProfile !== null;

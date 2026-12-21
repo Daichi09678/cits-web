@@ -20,7 +20,7 @@ const render = (patch = {}) =>
 
 test("public profile uses the selected member's saved identity, team and description and escapes text", () => {
   const html = render({ description: "Pengembangan platform.\n\n<script>alert('x')</script>" });
-  assert.match(html, /<dialog[^>]*aria-labelledby=/);
+  assert.match(html, /<dialog[^>]*role="dialog"[^>]*aria-labelledby=/);
   assert.match(html, /aria-describedby=/);
   assert.match(html, />Rina<\/h2>/);
   assert.match(html, /Lead Engineer/);

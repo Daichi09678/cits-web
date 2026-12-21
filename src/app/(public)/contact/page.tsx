@@ -626,40 +626,42 @@ function ContactPageContent({
                             </div>
                           </div>
 
-                          {/* Pilar Layanan */}
-                          <div>
-                            <FieldLabel id="service-select-label" fieldSize="md">
-                              Pilar Layanan yang Dibutuhkan
-                            </FieldLabel>
-                            <CustomSelect
-                              labelledBy="service-select-label"
-                              placeholder="Pilih layanan yang dibutuhkan (opsional)"
-                              options={effectiveServiceOptions}
-                              value={selectedService}
-                              onChange={(val) => setSelectedService(val)}
-                            />
-                          </div>
+                          {/* Pilar Layanan & Produk */}
+                          <div className="grid sm:grid-cols-2 gap-4 sm:gap-5">
+                            <div>
+                              <FieldLabel id="service-select-label" fieldSize="md">
+                                Pilar Layanan yang Dibutuhkan
+                              </FieldLabel>
+                              <CustomSelect
+                                labelledBy="service-select-label"
+                                placeholder="Pilih layanan yang dibutuhkan (opsional)"
+                                options={effectiveServiceOptions}
+                                value={selectedService}
+                                onChange={(val) => setSelectedService(val)}
+                              />
+                            </div>
 
-                          <div>
-                            <FieldLabel id="product-select-label" fieldSize="md">
-                              Produk yang Ingin Dikonsultasikan
-                            </FieldLabel>
-                            <CustomSelect
-                              labelledBy="product-select-label"
-                              placeholder="Pilih produk (opsional)"
-                              options={[
-                                ...(selectedProductId && !selectedProduct
-                                  ? [{ value: selectedProductId, label: "Produk tidak tersedia (pilih ulang)" }]
-                                  : []),
-                                ...activeProducts.map((product) => ({ value: product.id, label: product.name })),
-                              ]}
-                              value={selectedProductId}
-                              onChange={setSelectedProductId}
-                            />
-                            <p className="mt-2 text-sm text-gray-600 dark:text-white/70">
-                              Anda dapat memilih layanan, produk, atau keduanya sesuai kebutuhan.
-                            </p>
+                            <div>
+                              <FieldLabel id="product-select-label" fieldSize="md">
+                                Produk yang Ingin Dikonsultasikan
+                              </FieldLabel>
+                              <CustomSelect
+                                labelledBy="product-select-label"
+                                placeholder="Pilih produk (opsional)"
+                                options={[
+                                  ...(selectedProductId && !selectedProduct
+                                    ? [{ value: selectedProductId, label: "Produk tidak tersedia (pilih ulang)" }]
+                                    : []),
+                                  ...activeProducts.map((product) => ({ value: product.id, label: product.name })),
+                                ]}
+                                value={selectedProductId}
+                                onChange={setSelectedProductId}
+                              />
+                            </div>
                           </div>
+                          <p className="-mt-2 text-xs text-gray-600 dark:text-white/70">
+                            Anda dapat memilih layanan, produk, atau keduanya sesuai kebutuhan.
+                          </p>
 
                           <ConsultationSelection
                             service={selectedServiceDetails}

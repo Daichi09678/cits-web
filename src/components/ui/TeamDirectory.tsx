@@ -2,12 +2,12 @@
 import accentStyles from "@/components/pages/public/PublicAccent.module.css";
 import Button from "@/components/ui/Button";
 
-import { useState } from "react";
-import { Users } from "lucide-react";
+import { useId, useState } from "react";
+import { Search, Users, X } from "lucide-react";
 import TeamDirectoryCard from "@/components/ui/TeamDirectoryCard";
 import TeamProfileDialog from "@/components/pages/team/TeamProfileDialog";
 import { useTeamMembers } from "@/lib/teamClient";
-import { groupTeamMembers, publicTeamMembers } from "@/lib/teamDirectory";
+import { groupTeamMembers, publicTeamMembers, searchTeamMembers } from "@/lib/teamDirectory";
 import type { TeamMember } from "@/lib/team";
 
 interface TeamDirectoryProps {
@@ -18,42 +18,27 @@ interface TeamDirectoryProps {
 }
 
 export function TeamDirectory({ members, loading, error, onRetry }: TeamDirectoryProps) {
+  const searchId = useId();
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
   const published = publicTeamMembers(members);
+  const filtered = query.trim() ? searchTeamMembers(published, query) : published;
   const selectedMember = published.find((member) => member.id === selectedId);
   const teamNames = [
-    ...new Set(published.map((member) => member.teamName).filter((name): name is string => Boolean(name))),
+    ...new Set(filtered.map((member) => member.teamName).filter((name): name is string => Boolean(name))),
   ];
-  const groups = groupTeamMembers(published);
+  const groups = groupTeamMembers(filtered);
   const exampleCount = published.filter((member) => member.isDemo === true).length;
   const unavailable = Boolean(error && published.length === 0);
+  const hasQuery = Boolean(query.trim());
 
   return (
     <section
       id="anggota-tim"
-      aria-labelledby="team-directory-heading"
+      aria-label="Direktori anggota tim"
       className="scroll-mt-24 bg-white pt-2 pb-2 sm:pt-3 dark:bg-[#1A1A2E]"
     >
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="sr-only">
-          <div className="sr-only">
-            <h2
-              id="team-directory-heading"
-              className="text-[28px] font-bold leading-tight tracking-tight text-dark md:text-[32px] dark:text-white"
-            >
-              Kenali tim kami
-            </h2>
-            <p className="mt-3 text-base leading-relaxed text-slate-600 dark:text-slate-300">
-              Temukan anggota tim beserta jabatan dan perannya dalam organisasi.
-            </p>
-          </div>
-          {!loading && !unavailable && published.length > 0 && (
-            <p className="shrink-0 text-sm text-slate-500 dark:text-slate-400">
-              {teamNames.length > 0 && <>{teamNames.length} tim · </>}
-              {published.length} anggota ditampilkan
-            </p>
-          )}
-        </div>
         {error && published.length > 0 && (
           <div
             role="status"
@@ -115,38 +100,94 @@ export function TeamDirectory({ members, loading, error, onRetry }: TeamDirector
           </div>
         ) : (
           <>
-            <p role="status" aria-live="polite" aria-atomic="true" className="sr-only">
-              Menampilkan {published.length} dari {published.length} anggota
-            </p>
-            <div className="space-y-7 sm:space-y-8">
-              {exampleCount > 0 && (
-                <p className="text-sm text-slate-600 dark:text-slate-300">
-                  {exampleCount === published.length
-                    ? "Seluruh profil di bagian ini adalah ilustrasi."
-                    : "Direktori ini juga memuat profil ilustrasi."}
-                </p>
-              )}
-              {groups.map((group, index) => (
-                <section key={group.name} aria-labelledby={`team-group-heading-${index}`}>
-                  <div className="mb-4 flex items-start justify-between gap-3">
-                    <h3
-                      id={`team-group-heading-${index}`}
-                      className="min-w-0 scroll-mt-24 border-l-[5px] border-orange-500 pl-3 text-xl leading-snug font-bold tracking-tight text-[#0F172A] sm:text-2xl dark:text-white"
-                    >
-                      {group.name}
-                    </h3>
-                    <p className="shrink-0 pt-1 text-sm text-slate-500 dark:text-slate-400">
-                      {group.members.length} anggota
-                    </p>
-                  </div>
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                    {group.members.map((member) => (
-                      <TeamDirectoryCard key={member.id} member={member} onSelect={() => setSelectedId(member.id)} />
-                    ))}
-                  </div>
-                </section>
-              ))}
+            <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div role="search" className="relative w-full sm:max-w-md">
+                <label htmlFor={searchId} className="sr-only">
+                  Cari anggota tim berdasarkan nama, jabatan, atau tim
+                </label>
+                <Search
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-slate-500 dark:text-slate-400"
+                />
+                <input
+                  id={searchId}
+                  type="search"
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  placeholder="Cari nama, jabatan, atau tim..."
+                  className="min-h-11 w-full rounded-xl border border-slate-200 bg-white py-2.5 pr-10 pl-10 text-sm text-slate-900 placeholder:text-slate-500 focus:border-orange-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/25 dark:border-white/15 dark:bg-[#151528] dark:text-white dark:placeholder:text-slate-400 dark:focus:border-orange-400"
+                />
+                {hasQuery && (
+                  <Button
+                    variant="unstyled"
+                    size="none"
+                    type="button"
+                    aria-label="Hapus pencarian anggota tim"
+                    onClick={() => setQuery("")}
+                    className={`absolute top-0 right-0 flex h-full w-10 items-center justify-center rounded-r-xl text-slate-500 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-orange-600 ${accentStyles.hoverText}`}
+                  >
+                    <X aria-hidden="true" className="size-4" />
+                  </Button>
+                )}
+              </div>
+              <p className="shrink-0 text-sm text-slate-600 dark:text-slate-300">
+                {teamNames.length > 0 && <>{teamNames.length} tim · </>}
+                {filtered.length} anggota ditampilkan
+              </p>
             </div>
+            <p role="status" aria-live="polite" aria-atomic="true" className="sr-only">
+              Menampilkan {filtered.length} dari {published.length} anggota
+            </p>
+            {filtered.length === 0 ? (
+              <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-6 py-12 text-center dark:border-white/10 dark:bg-[#151528]">
+                <Search aria-hidden="true" className="mx-auto mb-3 size-6 text-slate-400" />
+                <p className="text-base font-semibold text-dark dark:text-white">
+                  Anggota tim tidak ditemukan untuk &ldquo;{query.trim()}&rdquo;.
+                </p>
+                <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-300">
+                  Coba gunakan kata kunci nama, jabatan, atau nama tim yang lain.
+                </p>
+                <Button
+                  variant="unstyled"
+                  size="none"
+                  type="button"
+                  onClick={() => setQuery("")}
+                  className={`mt-4 min-h-11 rounded-xl border border-orange-600 px-5 text-sm font-semibold transition-colors hover:bg-orange-50 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-500 dark:hover:bg-orange-500/10 ${accentStyles.text}`}
+                >
+                  Tampilkan semua anggota
+                </Button>
+              </div>
+            ) : (
+              <div className="space-y-7 sm:space-y-8">
+                {exampleCount > 0 && (
+                  <p className="text-sm text-slate-600 dark:text-slate-300">
+                    {exampleCount === published.length
+                      ? "Seluruh profil di bagian ini adalah ilustrasi."
+                      : "Direktori ini juga memuat profil ilustrasi."}
+                  </p>
+                )}
+                {groups.map((group, index) => (
+                  <section key={group.name} aria-labelledby={`team-group-heading-${index}`}>
+                    <div className="mb-4 flex items-start justify-between gap-3">
+                      <h3
+                        id={`team-group-heading-${index}`}
+                        className="min-w-0 scroll-mt-24 border-l-[5px] border-orange-500 pl-3 text-xl leading-snug font-bold tracking-tight text-[#0F172A] sm:text-2xl dark:text-white"
+                      >
+                        {group.name}
+                      </h3>
+                      <p className="shrink-0 pt-1 text-sm text-slate-500 dark:text-slate-400">
+                        {group.members.length} anggota
+                      </p>
+                    </div>
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                      {group.members.map((member) => (
+                        <TeamDirectoryCard key={member.id} member={member} onSelect={() => setSelectedId(member.id)} />
+                      ))}
+                    </div>
+                  </section>
+                ))}
+              </div>
+            )}
           </>
         )}
       </div>

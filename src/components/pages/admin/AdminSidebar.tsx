@@ -233,7 +233,7 @@ export default function AdminSidebar() {
         aria-modal={!isDesktop && mobileOpen ? true : undefined}
         aria-hidden={sidebarHidden || undefined}
         inert={sidebarHidden}
-        className={`fixed top-0 left-0 z-40 flex h-dvh w-64 max-w-full flex-col justify-between overflow-y-auto bg-white dark:bg-[#151528] border-r border-slate-200/90 dark:border-white/10 select-none transition-transform duration-300 ease-in-out motion-reduce:transition-none ${
+        className={`fixed top-0 left-0 z-40 flex h-auto max-h-dvh w-64 max-w-full flex-col justify-between overflow-y-auto overscroll-contain rounded-br-2xl bg-white dark:bg-[#151528] border-r border-b border-slate-200/90 dark:border-white/10 select-none transition-transform duration-300 ease-in-out motion-reduce:transition-none lg:h-dvh lg:rounded-none lg:border-b-0 ${
           mobileOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full"
         } ${collapsed ? "lg:-translate-x-full" : "lg:translate-x-0"}`}
       >

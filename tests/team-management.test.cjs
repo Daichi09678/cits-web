@@ -50,8 +50,14 @@ test("team validation rejects invalid names, orders, flags, and executable photo
   ])
     assert.equal(team.parseTeamMember({ ...input, photoUrl }).ok, true);
   assert.equal(team.parseTeamMember({ ...input, isDemo: true, showDemoOnAbout: true }).value.showDemoOnAbout, true);
-  assert.equal(team.parseTeamMember({ ...input, isDemo: true, showDemoOnAbout: false }).value.showDemoOnAbout, undefined);
-  assert.equal(team.parseTeamMember({ ...input, isDemo: false, showDemoOnAbout: true }).value.showDemoOnAbout, undefined);
+  assert.equal(
+    team.parseTeamMember({ ...input, isDemo: true, showDemoOnAbout: false }).value.showDemoOnAbout,
+    undefined
+  );
+  assert.equal(
+    team.parseTeamMember({ ...input, isDemo: false, showDemoOnAbout: true }).value.showDemoOnAbout,
+    undefined
+  );
 });
 
 test("team grouping accepts an optional trimmed name and rejects malformed names", () => {
@@ -166,6 +172,7 @@ test("public team responses require active, listed profiles and explicit permiss
   );
   assert.equal(publicMembers.find((member) => member.id === "published-demo").isDemo, true);
   assert.equal((await handler.list.GET(request("GET", null, undefined, "/api/team?admin=1"))).status, 401);
+  assert.equal((await handler.list.GET(request("GET", null, undefined, "/api/team?all=1"))).status, 401);
   const denied = auth.issueAdminToken({
     sub: "denied",
     email: "denied@example.test",
@@ -174,6 +181,7 @@ test("public team responses require active, listed profiles and explicit permiss
     permissions: { about: ["view"] },
   });
   assert.equal((await handler.list.GET(request("GET", denied, undefined, "/api/team?admin=1"))).status, 403);
+  assert.equal((await handler.list.GET(request("GET", denied, undefined, "/api/team?all=1"))).status, 403);
   const viewer = auth.issueAdminToken({
     sub: "viewer",
     email: "viewer@example.test",
@@ -185,6 +193,9 @@ test("public team responses require active, listed profiles and explicit permiss
   const adminMembers = (await all.json()).data;
   assert.equal(adminMembers.length, 7);
   assert.equal(adminMembers.find((member) => member.id === "demo").isDemo, true);
+  const allAlias = await handler.list.GET(request("GET", viewer, undefined, "/api/team?all=1"));
+  assert.equal(allAlias.status, 200);
+  assert.equal((await allAlias.json()).data.length, 7);
 });
 
 test("team create, edit, and delete each enforce permissions before reaching persistence", async () => {
