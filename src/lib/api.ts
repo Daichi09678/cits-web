@@ -1,6 +1,15 @@
 import { assertPageAction } from "./actionAccessClient";
 import type { TeamMember, TeamMemberInput } from "./team";
-import type { ConsultationRequest, ServicePillar } from "@/types/schema";
+import type {
+  AboutData,
+  CaseStudyItem,
+  ClientPartner,
+  ConsultationRequest,
+  ContactInfo,
+  LandingPageData,
+  ProductItem,
+  ServicePillar,
+} from "@/types/schema";
 import type { HomeEditorPage, HomeSectionPatch } from "@/lib/homeSections";
 import type { PublicContentPage, PublicPageContent } from "@/lib/publicPageContent";
 
@@ -125,7 +134,7 @@ export const citsApi = {
     return json.data || null;
   },
 
-  async createProduct(data: any) {
+  async createProduct(data: Partial<ProductItem>) {
     const res = await fetch(`${API_URL}/products`, {
       method: "POST",
       headers: getHeaders(),
@@ -134,7 +143,7 @@ export const citsApi = {
     return res.json();
   },
 
-  async updateProduct(id: string, data: any) {
+  async updateProduct(id: string, data: Partial<ProductItem>) {
     const res = await fetch(`${API_URL}/products/${id}`, {
       method: "PUT",
       headers: getHeaders(),
@@ -230,7 +239,7 @@ export const citsApi = {
     return json.data;
   },
 
-  async updateAboutData(data: any) {
+  async updateAboutData(data: AboutData) {
     const res = await fetch(`${API_URL}/about`, {
       method: "PUT",
       headers: getHeaders(),
@@ -250,7 +259,7 @@ export const citsApi = {
     return json.data;
   },
 
-  async updateContactInfo(data: any) {
+  async updateContactInfo(data: ContactInfo) {
     const res = await fetch(`${API_URL}/contact`, {
       method: "PUT",
       headers: getHeaders(),
@@ -271,7 +280,7 @@ export const citsApi = {
     return json.data;
   },
 
-  async createClient(data: any) {
+  async createClient(data: Partial<ClientPartner>) {
     const res = await fetch(`${API_URL}/clients`, {
       method: "POST",
       headers: getHeaders(),
@@ -280,7 +289,7 @@ export const citsApi = {
     return res.json();
   },
 
-  async updateClient(id: string, data: any) {
+  async updateClient(id: string, data: Partial<ClientPartner>) {
     const res = await fetch(`${API_URL}/clients/${id}`, {
       method: "PUT",
       headers: getHeaders(),
@@ -338,7 +347,7 @@ export const citsApi = {
     return json.data || null;
   },
 
-  async updateLandingData(data: any) {
+  async updateLandingData(data: LandingPageData) {
     const res = await fetch(`${API_URL}/landing`, {
       method: "PUT",
       headers: getHeaders(),
@@ -377,7 +386,7 @@ export const citsApi = {
     return json.data;
   },
 
-  async updatePortfolio(data: any) {
+  async updatePortfolio(data: CaseStudyItem[]) {
     const res = await fetch(`${API_URL}/portfolio`, {
       method: "PUT",
       headers: getHeaders(),

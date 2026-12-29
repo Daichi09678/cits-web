@@ -27,10 +27,11 @@ test("public profile uses the selected member's saved identity, team and descrip
   assert.match(html, /<dt>Tim:<\/dt> <dd>Platform<\/dd>/);
   assert.match(html, /Pengembangan platform\.\n\n&lt;script&gt;/);
   assert.doesNotMatch(html, /<script>/);
+  assert.doesNotMatch(html, /Hubungi Tim CITS/);
   assert.match(html, /Tutup detail profil/);
 });
 
-test("profile dialogs omit empty sections and show initials when a photo is missing", () => {
+test("profile dialogs omit empty sections, show a contact link when description is empty, and show initials without a photo", () => {
   const html = render({
     description: "  ",
     teamName: "",
@@ -39,7 +40,9 @@ test("profile dialogs omit empty sections and show initials when a photo is miss
     isDemo: true,
     showDemoOnAbout: true,
   });
-  assert.doesNotMatch(html, /aria-describedby=|<section|<dl|Profil ilustrasi|Hubungi Tim CITS/);
+  assert.doesNotMatch(html, /aria-describedby=|<section|<dl|Profil ilustrasi/);
+  assert.match(html, /href="\/contact\?source=about#consultation-form"/);
+  assert.match(html, /Hubungi Tim CITS/);
   assert.match(html, /<span class="initials" aria-hidden="true">R<\/span>/);
 });
 

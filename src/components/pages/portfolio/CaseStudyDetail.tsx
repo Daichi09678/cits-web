@@ -20,7 +20,7 @@ import ScrollReveal from "@/components/animations/ScrollReveal";
 import { caseStudyEvidence } from "@/data/caseStudyFacts";
 import { consultationHref } from "@/lib/consultation";
 import type { CaseStudyItem } from "@/types/schema";
-import CaseStudySummary from "@/components/portfolio/CaseStudySummary";
+import CaseStudySummary from "@/components/pages/portfolio/CaseStudySummary";
 
 export default function CaseStudyDetail({
   id,
@@ -41,7 +41,9 @@ export default function CaseStudyDetail({
     return (
       <main id="main-content" className={`min-h-screen py-24 ${pageBackground}`}>
         <div className="mx-auto max-w-3xl px-4 text-center sm:px-6 lg:px-8">
-          <div className={`mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-xl bg-orange-50 dark:bg-orange-500/10 ${accentStyles.accent}`}>
+          <div
+            className={`mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-xl bg-orange-50 dark:bg-orange-500/10 ${accentStyles.accent}`}
+          >
             <Briefcase className="h-6 w-6" />
           </div>
           <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white">Studi kasus tidak ditemukan</h1>
@@ -313,11 +315,15 @@ export default function CaseStudyDetail({
                       rel="noopener noreferrer"
                       className="group flex items-start gap-3 rounded-xl border border-transparent bg-white p-3 transition hover:border-orange-300 dark:bg-white/5 dark:hover:border-orange-500/40"
                     >
-                      <span className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-orange-50 dark:bg-orange-500/10 ${accentStyles.accent}`}>
+                      <span
+                        className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-orange-50 dark:bg-orange-500/10 ${accentStyles.accent}`}
+                      >
                         <ExternalLink className="h-3.5 w-3.5" />
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className={`block text-xs font-bold text-slate-800 dark:text-slate-100 ${accentStyles.groupHoverText}`}>
+                        <span
+                          className={`block text-xs font-bold text-slate-800 dark:text-slate-100 ${accentStyles.groupHoverText}`}
+                        >
                           {source.label}
                         </span>
                         <span className="mt-0.5 block text-[11px] text-slate-500 dark:text-slate-400">
@@ -325,7 +331,9 @@ export default function CaseStudyDetail({
                           {source.date ? ` · ${source.date}` : ""}
                         </span>
                       </span>
-                      <ArrowUpRight className={`mt-1 h-3.5 w-3.5 shrink-0 text-slate-400 transition ${accentStyles.groupHoverText}`} />
+                      <ArrowUpRight
+                        className={`mt-1 h-3.5 w-3.5 shrink-0 text-slate-400 transition ${accentStyles.groupHoverText}`}
+                      />
                     </a>
                   </li>
                 ))}
@@ -376,11 +384,11 @@ export default function CaseStudyDetail({
                   href={`/portfolio/${encodeURIComponent(item.id)}`}
                   className="group rounded-xl border border-slate-200 bg-white p-4 transition hover:-translate-y-0.5 hover:border-orange-300  dark:border-white/10 dark:bg-white/[0.02] dark:hover:border-orange-500/40"
                 >
-                  <p className={`text-[10px] font-bold ${accentStyles.text}`}>
-                    {item.clientShort || item.client}
-                  </p>
+                  <p className={`text-[10px] font-bold ${accentStyles.text}`}>{item.clientShort || item.client}</p>
                   <p className="mt-1.5 line-clamp-2 text-sm font-bold text-slate-900 dark:text-white">{item.title}</p>
-                  <span className={`mt-3 inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400 ${accentStyles.groupHoverText}`}>
+                  <span
+                    className={`mt-3 inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400 ${accentStyles.groupHoverText}`}
+                  >
                     Buka detail
                   </span>
                 </Link>

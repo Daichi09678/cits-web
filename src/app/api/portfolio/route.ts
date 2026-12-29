@@ -13,8 +13,9 @@ export async function GET(req: Request) {
   try {
     const list = await DbRepo.getPortfolio();
     return NextResponse.json({ success: true, data: admin ? list : list.filter((item) => item.isActive !== false) });
-  } catch (e: any) {
-    return NextResponse.json({ success: false, message: e.message }, { status: 500 });
+  } catch (e: unknown) {
+    const message = e instanceof Error ? e.message : "Terjadi kesalahan pada server.";
+    return NextResponse.json({ success: false, message }, { status: 500 });
   }
 }
 
@@ -47,7 +48,8 @@ export async function PUT(req: Request) {
     }
     const updated = await DbRepo.updatePortfolio(body);
     return NextResponse.json({ success: true, data: updated });
-  } catch (e: any) {
-    return NextResponse.json({ success: false, message: e.message }, { status: 500 });
+  } catch (e: unknown) {
+    const message = e instanceof Error ? e.message : "Terjadi kesalahan pada server.";
+    return NextResponse.json({ success: false, message }, { status: 500 });
   }
 }

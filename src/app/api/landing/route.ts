@@ -7,8 +7,9 @@ export async function GET() {
   try {
     const data = await DbRepo.getLandingData();
     return NextResponse.json({ success: true, data });
-  } catch (e: any) {
-    return NextResponse.json({ success: false, message: e.message }, { status: 500 });
+  } catch (e: unknown) {
+    const message = e instanceof Error ? e.message : "Terjadi kesalahan pada server.";
+    return NextResponse.json({ success: false, message }, { status: 500 });
   }
 }
 
@@ -31,7 +32,8 @@ export async function PUT(req: Request) {
       message: "Pengaturan halaman utama berhasil disimpan.",
       data: updated,
     });
-  } catch (e: any) {
-    return NextResponse.json({ success: false, message: e.message }, { status: 500 });
+  } catch (e: unknown) {
+    const message = e instanceof Error ? e.message : "Terjadi kesalahan pada server.";
+    return NextResponse.json({ success: false, message }, { status: 500 });
   }
 }

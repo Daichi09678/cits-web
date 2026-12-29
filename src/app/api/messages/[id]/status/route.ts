@@ -1,6 +1,10 @@
 import { requireAdmin } from "@/lib/apiAuth";
 import { NextResponse } from "next/server";
 import { DbRepo } from "@/lib/db";
+import type { ContactMessage, DealStage } from "@/types/schema";
+
+const VALID_STATUSES: readonly ContactMessage["status"][] = ["unread", "read", "replied"];
+const VALID_DEAL_STAGES: readonly DealStage[] = ["baru", "diskusi", "proses", "kesepakatan", "selesai", "batal"];
 
 export async function PATCH(req: Request, context: { params: Promise<{ id: string }> }) {
   const denied = await requireAdmin(req, "contact");
@@ -8,7 +12,7 @@ export async function PATCH(req: Request, context: { params: Promise<{ id: strin
   try {
     const { id } = await context.params;
 
-    let body: any;
+    let body: { status?: unknown; dealStage?: unknown; dealNotes?: unknown } | null;
     try {
       body = await req.json();
     } catch {
@@ -29,13 +33,22 @@ export async function PATCH(req: Request, context: { params: Promise<{ id: strin
     }
 
     // Validate the whole change before writing either field.
-    if (status !== undefined && !["unread", "read", "replied"].includes(status)) {
+    const validStatus =
+      status === undefined
+        ? undefined
+        : typeof status === "string" && VALID_STATUSES.includes(status as ContactMessage["status"])
+          ? (status as ContactMessage["status"])
+          : null;
+    if (validStatus === null) {
       return NextResponse.json({ success: false, message: "Invalid status" }, { status: 400 });
     }
-    if (
-      dealStage !== undefined &&
-      !["baru", "diskusi", "proses", "kesepakatan", "selesai", "batal"].includes(dealStage)
-    ) {
+    const validDealStage =
+      dealStage === undefined
+        ? undefined
+        : typeof dealStage === "string" && VALID_DEAL_STAGES.includes(dealStage as DealStage)
+          ? (dealStage as DealStage)
+          : null;
+    if (validDealStage === null) {
       return NextResponse.json({ success: false, message: "Invalid deal stage" }, { status: 400 });
     }
     if (dealNotes !== undefined && typeof dealNotes !== "string") {
@@ -47,19 +60,20 @@ export async function PATCH(req: Request, context: { params: Promise<{ id: strin
       return NextResponse.json({ success: false, message: "Pesan tidak ditemukan." }, { status: 404 });
     }
 
-    if (status) {
-      await DbRepo.updateMessageStatus(id, status);
+    if (validStatus) {
+      await DbRepo.updateMessageStatus(id, validStatus);
     }
 
-    if (dealStage) {
-      await DbRepo.updateMessageStage(id, dealStage, dealNotes);
+    if (validDealStage) {
+      await DbRepo.updateMessageStage(id, validDealStage, dealNotes);
     }
 
     return NextResponse.json({
       success: true,
       message: `Status/tahap pesan berhasil diperbarui`,
     });
-  } catch (e: any) {
-    return NextResponse.json({ success: false, message: e.message }, { status: 500 });
+  } catch (e: unknown) {
+    const message = e instanceof Error ? e.message : "Terjadi kesalahan pada server.";
+    return NextResponse.json({ success: false, message }, { status: 500 });
   }
 }

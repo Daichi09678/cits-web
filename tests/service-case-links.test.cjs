@@ -99,7 +99,7 @@ test("clearing the final service requires delete permission and remains an empty
 });
 
 test("the study picker offers active projects and can remove deleted or inactive references", () => {
-  const Picker = load("components/pages/admin-services/ServiceCaseStudyPicker.tsx", {
+  const Picker = load("components/admin/services/ServiceCaseStudyPicker.tsx", {
     ...runtime,
   }).default;
   let value = ["cs-1", "removed", "hidden"];

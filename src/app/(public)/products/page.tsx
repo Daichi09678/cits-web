@@ -385,7 +385,9 @@ export default function ProductsPage() {
                 <ScrollReveal key={adv.title} delay={idx * 0.1} className="h-full">
                   <div className="p-6 rounded-2xl bg-slate-50 dark:bg-[#16162c] border border-gray-200 dark:border-white/10 hover:border-orange-500/40 transition-all shadow-sm h-full flex flex-col justify-between">
                     <div>
-                      <div className={`w-12 h-12 rounded-xl bg-orange-100 dark:bg-orange-950/60 border border-orange-200/80 dark:border-orange-800/60 flex items-center justify-center mb-4 shadow-sm ${accentStyles.accent}`}>
+                      <div
+                        className={`w-12 h-12 rounded-xl bg-orange-100 dark:bg-orange-950/60 border border-orange-200/80 dark:border-orange-800/60 flex items-center justify-center mb-4 shadow-sm ${accentStyles.accent}`}
+                      >
                         <AdvIcon className="w-6 h-6" />
                       </div>
                       <h3 className="font-bold text-dark dark:text-white text-base">{adv.title}</h3>
@@ -408,7 +410,7 @@ export default function ProductsPage() {
       >
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <ScrollReveal>
-            <div className="p-8 md:p-14 rounded-3xl bg-gradient-to-br from-slate-50 via-orange-50/30 to-slate-50 dark:from-[#151528] dark:via-[#1E1710] dark:to-[#151528] border border-orange-200/60 dark:border-orange-900/30 shadow-lg">
+            <div className="rounded-3xl border border-slate-200/90 bg-white p-8 shadow-sm md:p-14 dark:border-white/10 dark:bg-[#181830]">
               <h2
                 id="products-cta-heading"
                 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-dark dark:text-white tracking-tight"

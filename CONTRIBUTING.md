@@ -15,10 +15,10 @@ src/
 │  ├─ layout.tsx            # Root layout
 │  └─ globals.css
 ├─ components/              # Komponen presentasional
-│  ├─ layout/               # Navbar, Footer, ThemeToggle (kerangka halaman)
-│  ├─ ui/                   # Primitif UI (card, marquee, select, pattern)
-│  ├─ animations/           # Komponen animasi (counter, typewriter, reveal)
-│  └─ admin/                # Komponen khusus back office
+│  ├─ admin/                # Komponen & editor khusus back office per area (about, clients, contact, landing, portfolio, products, services, settings, team)
+│  ├─ animations/           # Komponen animasi (FloatingShapes, ParticleNetwork, ScrollReveal)
+│  ├─ pages/                # Komponen khusus halaman publik & kerangka layout (public, home, about, portfolio, services, contact, team, admin)
+│  └─ ui/                   # Primitif UI bersama (Button, Input, Select, Badge, Card, dialog)
 ├─ config/                  # Konfigurasi aplikasi (siteConfig, inbox)
 ├─ data/                    # Data seed / konten awal (initialData)
 ├─ lib/                     # Infrastruktur: db, api client, auth, email, audio

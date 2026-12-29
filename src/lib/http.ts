@@ -8,6 +8,7 @@ type ParsedBody<T> = { ok: true; body: T } | { ok: false; response: NextResponse
  * Body yang rusak/kosong harus dijawab 400 (bukan 500), karena itu kesalahan
  * pemanggil — bukan kesalahan server.
  */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- dynamic JSON payload validated by each route handler
 export async function readJsonBody<T = any>(req: Request): Promise<ParsedBody<T>> {
   try {
     const body: unknown = await req.json();
@@ -37,7 +38,8 @@ export function notFound(message = "Data tidak ditemukan.") {
 }
 
 /** Validasi daftar field string wajib; mengembalikan nama field yang kosong. */
-export function missingStringFields(body: any, fields: string[]): string[] {
+export function missingStringFields(body: unknown, fields: string[]): string[] {
   if (!body || typeof body !== "object" || Array.isArray(body)) return fields;
-  return fields.filter((key) => typeof body[key] !== "string" || !body[key].trim());
+  const record = body as Record<string, unknown>;
+  return fields.filter((key) => typeof record[key] !== "string" || !record[key].trim());
 }

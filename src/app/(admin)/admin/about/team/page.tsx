@@ -1,9 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { BackOfficeSelect as Select } from "@/components/ui/Select";
 import { BackOfficeButton as Button } from "@/components/ui/Button";
 import { useId, useRef, useState } from "react";
-import { Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { Eye, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import TeamDialog, { teamButton, teamPrimary, teamSecondary } from "@/components/admin/team/TeamDialog";
 import TeamMemberEditor from "@/components/admin/team/TeamMemberEditor";
 import { TeamPhoto, TeamStatus } from "@/components/admin/team/TeamMemberDisplay";
@@ -243,7 +244,7 @@ export default function AdminTeamPage() {
               <div>
                 <div
                   aria-hidden="true"
-                  className="hidden grid-cols-[minmax(0,1fr)_72px_90px_160px] gap-4 border-b border-slate-200 dark:border-white/10 px-3 pb-3 text-xs font-medium text-slate-600 dark:text-slate-300 @2xl:grid"
+                  className="hidden grid-cols-[minmax(0,1fr)_72px_90px_236px] gap-4 border-b border-slate-200 dark:border-white/10 px-3 pb-3 text-xs font-medium text-slate-600 dark:text-slate-300 @2xl:grid"
                 >
                   <span>Nama &amp; jabatan</span>
                   <span>Urutan</span>
@@ -254,12 +255,19 @@ export default function AdminTeamPage() {
                   {filtered.map((member) => (
                     <li
                       key={member.id}
-                      className="grid min-w-0 gap-4 py-5 @2xl:grid-cols-[minmax(0,1fr)_72px_90px_160px] @2xl:items-center @2xl:px-3"
+                      className="grid min-w-0 gap-4 py-5 @2xl:grid-cols-[minmax(0,1fr)_72px_90px_236px] @2xl:items-center @2xl:px-3"
                     >
                       <div className="flex min-w-0 items-center gap-4">
                         <TeamPhoto member={member} />
                         <div className="min-w-0 [overflow-wrap:anywhere]">
-                          <h3 className="text-sm font-semibold">{member.name}</h3>
+                          <h3 className="text-sm font-semibold">
+                            <Link
+                              href={`/admin/about/team/${encodeURIComponent(member.id)}`}
+                              className="rounded hover:text-[#F45100] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F45100] dark:hover:text-orange-400"
+                            >
+                              {member.name}
+                            </Link>
+                          </h3>
                           <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">{member.position}</p>
                           {member.teamName && (
                             <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{member.teamName}</p>
@@ -275,6 +283,14 @@ export default function AdminTeamPage() {
                       </p>
                       <TeamStatus active={member.isActive !== false} />
                       <div className="flex flex-wrap items-center justify-center gap-2">
+                        <Link
+                          href={`/admin/about/team/${encodeURIComponent(member.id)}`}
+                          aria-label={`Detail ${member.name}`}
+                          className={teamSecondary + " px-3"}
+                        >
+                          <Eye className="h-4 w-4" aria-hidden="true" />
+                          Detail
+                        </Link>
                         {canEdit && (
                           <Button
                             variant="unstyled"

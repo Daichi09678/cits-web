@@ -3,19 +3,7 @@ import { BackOfficeSelect as Select } from "@/components/ui/Select";
 import { adminAccent, adminAction, adminAccentFill } from "@/components/pages/admin/accentStyles";
 
 import { useEffect, useId, useState } from "react";
-import {
-  Calendar,
-  Clock,
-  History,
-  Layers,
-  Loader2,
-  Mail,
-  Pencil,
-  Phone,
-  Reply,
-  Trash2,
-  X,
-} from "lucide-react";
+import { Calendar, Clock, History, Layers, Loader2, Mail, Pencil, Phone, Reply, Trash2, X } from "lucide-react";
 import AdminDialogSurface from "@/components/pages/admin/AdminDialogSurface";
 import MessageConsultationDetails from "./MessageConsultationDetails";
 import { formatMessageDate, formatMessageRelative, formatMessageTime } from "@/lib/date";
@@ -260,7 +248,10 @@ export default function ConsultationDetailModal({
             </h3>
             <ol className="ml-2 border-l border-gray-200 dark:border-white/10">
               <li className="relative pl-5 text-[13px]">
-                <span aria-hidden="true" className={`absolute -left-[5px] top-1 h-2 w-2 rounded-full ${adminAccentFill}`} />
+                <span
+                  aria-hidden="true"
+                  className={`absolute -left-[5px] top-1 h-2 w-2 rounded-full ${adminAccentFill}`}
+                />
                 <p className="font-medium">Pesan konsultasi diterima</p>
                 <time dateTime={message.createdAt} className="mt-1 block text-xs leading-5 text-slate-500">
                   {formatMessageDate(message.createdAt)} · {formatMessageTime(message.createdAt)}

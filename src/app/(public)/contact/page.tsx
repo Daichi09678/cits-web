@@ -245,171 +245,198 @@ function ContactPageContent({
 
           <div className="grid lg:grid-cols-12 gap-8 lg:gap-10 items-start">
             {/* Left Column: Office Info & Direct Channels (Span 5) */}
-            <div className="lg:col-span-5 space-y-6">
+            <div className="lg:col-span-5 lg:sticky lg:top-24">
               <ScrollReveal>
-                <div>
-                  <h3 className="mt-3 text-2xl md:text-3xl font-extrabold text-dark dark:text-white">
-                    Hubungi Kantor CITS
-                  </h3>
-                  <p className="mt-2 text-xs md:text-sm text-gray-700 dark:text-white/85 leading-relaxed">
-                    Kunjungi kantor operasional kami atau hubungi saluran resmi berikut untuk penjadwalan audiensi dan
-                    konsultasi teknis.
-                  </p>
-                </div>
+                <SpotlightCard disableSpotlight>
+                  <div className="p-5 sm:p-7 md:p-8">
+                    <div className="flex items-start justify-between gap-4 pb-5 mb-6 border-b border-gray-200 dark:border-white/10">
+                      <div>
+                        <h3 className="text-xl md:text-2xl font-extrabold text-dark dark:text-white">
+                          Hubungi Kantor CITS
+                        </h3>
+                        <p className="mt-1 text-xs md:text-sm text-gray-700 dark:text-white/85">
+                          Kunjungi kantor operasional kami atau hubungi saluran resmi berikut untuk penjadwalan audiensi
+                          dan konsultasi teknis.
+                        </p>
+                      </div>
+                      <div
+                        className={`hidden sm:flex w-11 h-11 rounded-xl bg-orange-100 dark:bg-orange-950/60 border border-orange-200/80 dark:border-orange-800/60 items-center justify-center shrink-0 ${accentStyles.accent}`}
+                      >
+                        <Building2 className="w-5 h-5" />
+                      </div>
+                    </div>
+
+                    <div className="space-y-3.5">
+                      {/* Address Card */}
+                      <div className="p-4 rounded-xl bg-slate-50/90 dark:bg-[#121226] border border-gray-200/90 dark:border-white/10 flex items-start gap-3.5 hover:border-orange-500/40 transition-all">
+                        <div
+                          className={`w-11 h-11 rounded-xl bg-orange-100 dark:bg-orange-950/60 border border-orange-200/80 dark:border-orange-800/60 flex items-center justify-center shrink-0 mt-0.5 ${accentStyles.accent}`}
+                        >
+                          <MapPin className="w-5 h-5" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <h4 className="font-bold text-dark dark:text-white text-sm">Alamat Kantor Operasional</h4>
+                          <p className="mt-1 text-xs md:text-sm text-gray-700 dark:text-white/85 leading-relaxed whitespace-pre-line">
+                            {contactInfo?.address ||
+                              "Gedung Wisma Mampang, Lantai 5\nJl. Mampang Prapatan No. 1\nJakarta Selatan 12790, DKI Jakarta"}
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Phone Card with Click-to-Call & Copy button */}
+                      <div className="p-4 rounded-xl bg-slate-50/90 dark:bg-[#121226] border border-gray-200/90 dark:border-white/10 flex items-start gap-3.5 hover:border-orange-500/40 transition-all">
+                        <div
+                          className={`w-11 h-11 rounded-xl bg-orange-100 dark:bg-orange-950/60 border border-orange-200/80 dark:border-orange-800/60 flex items-center justify-center shrink-0 mt-0.5 ${accentStyles.accent}`}
+                        >
+                          <Phone className="w-5 h-5" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center justify-between gap-2">
+                            <h4 className="font-bold text-dark dark:text-white text-sm">Telepon Kantor</h4>
+                            <Button
+                              variant="unstyled"
+                              size="none"
+                              type="button"
+                              onClick={() => handleCopy(contactInfo?.phone || "(021) 39719677", "phone")}
+                              className={`inline-flex items-center gap-1 rounded bg-orange-100/70 px-2 py-0.5 text-[11px] font-semibold transition-colors hover:bg-orange-100 dark:bg-orange-950/50 dark:hover:bg-orange-950/80 ${accentStyles.text}`}
+                              title="Salin nomor telepon"
+                            >
+                              {copiedKey === "phone" ? (
+                                <>
+                                  <CheckCheck className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+                                  <span>Tersalin</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Copy className="w-3 h-3" />
+                                  <span>Salin</span>
+                                </>
+                              )}
+                            </Button>
+                          </div>
+                          <a
+                            href={phoneUrl || undefined}
+                            className={`mt-1 inline-block text-xs md:text-sm font-bold hover:underline ${accentStyles.text}`}
+                          >
+                            {contactInfo.phone}
+                          </a>
+                          <span className="block mt-0.5 text-[11px] text-gray-700 dark:text-white/70">
+                            {contactInfo.workingHours}
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Email Card with Click-to-Mail & Copy button */}
+                      <div className="p-4 rounded-xl bg-slate-50/90 dark:bg-[#121226] border border-gray-200/90 dark:border-white/10 flex items-start gap-3.5 hover:border-orange-500/40 transition-all">
+                        <div
+                          className={`w-11 h-11 rounded-xl bg-orange-100 dark:bg-orange-950/60 border border-orange-200/80 dark:border-orange-800/60 flex items-center justify-center shrink-0 mt-0.5 ${accentStyles.accent}`}
+                        >
+                          <Mail className="w-5 h-5" />
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center justify-between gap-2">
+                            <h4 className="font-bold text-dark dark:text-white text-sm">Email Korespondensi Resmi</h4>
+                            <Button
+                              variant="unstyled"
+                              size="none"
+                              type="button"
+                              onClick={() => handleCopy(contactInfo?.email || "info@citsindonesia.co.id", "email")}
+                              className={`inline-flex items-center gap-1 rounded bg-orange-100/70 px-2 py-0.5 text-[11px] font-semibold transition-colors hover:bg-orange-100 dark:bg-orange-950/50 dark:hover:bg-orange-950/80 ${accentStyles.text}`}
+                              title="Salin alamat email"
+                            >
+                              {copiedKey === "email" ? (
+                                <>
+                                  <CheckCheck className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+                                  <span>Tersalin</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Copy className="w-3 h-3" />
+                                  <span>Salin</span>
+                                </>
+                              )}
+                            </Button>
+                          </div>
+                          <a
+                            href={`mailto:${contactInfo?.email || "info@citsindonesia.co.id"}`}
+                            className={`mt-1 inline-block text-xs md:text-sm font-bold hover:underline break-all ${accentStyles.text}`}
+                          >
+                            {contactInfo?.email || "info@citsindonesia.co.id"}
+                          </a>
+                          <span className="block mt-0.5 text-[11px] text-gray-700 dark:text-white/70">
+                            Untuk penawaran, KAK, dan surat dinas
+                          </span>
+                        </div>
+                      </div>
+
+                      {whatsappUrl && (
+                        <a
+                          href={whatsappUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="group p-4 rounded-xl bg-slate-50/90 dark:bg-[#121226] border border-gray-200/90 dark:border-white/10 flex items-start gap-3.5 hover:border-orange-500/40 transition-all"
+                        >
+                          <div
+                            className={`w-11 h-11 rounded-xl bg-orange-100 dark:bg-orange-950/60 border border-orange-200/80 dark:border-orange-800/60 flex items-center justify-center shrink-0 mt-0.5 ${accentStyles.accent}`}
+                          >
+                            <MessageSquare className="w-5 h-5" />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="font-bold text-dark dark:text-white text-sm">WhatsApp</span>
+                              <span
+                                className={`inline-flex items-center gap-1 rounded bg-orange-100/70 px-2 py-0.5 text-[11px] font-semibold dark:bg-orange-950/50 ${accentStyles.text}`}
+                              >
+                                <span>Buka Chat</span>
+                                <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                              </span>
+                            </div>
+                            <span
+                              className={`mt-1 inline-block text-xs md:text-sm font-bold break-words group-hover:underline ${accentStyles.text}`}
+                            >
+                              {contactInfo.emergencyPhone}
+                            </span>
+                            <span className="block mt-0.5 text-[11px] text-gray-700 dark:text-white/70">
+                              Respon cepat untuk koordinasi & jadwal diskusi
+                            </span>
+                          </div>
+                        </a>
+                      )}
+
+                      {/* Interactive Google Maps Card */}
+                      <div className="rounded-xl overflow-hidden border border-gray-200/90 dark:border-white/10 bg-slate-100 dark:bg-slate-900">
+                        <div className="p-3 bg-slate-50/90 dark:bg-[#121226] border-b border-gray-200/90 dark:border-white/10 flex items-center justify-between text-xs">
+                          <span className="font-semibold text-dark dark:text-white flex items-center gap-1.5">
+                            <MapPin className={`w-3.5 h-3.5 ${accentStyles.accent}`} />
+                            Peta Lokasi Kantor
+                          </span>
+                          <a
+                            href={mapUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={`inline-flex items-center gap-1 text-[11px] font-semibold hover:underline ${accentStyles.text}`}
+                          >
+                            Buka di Google Maps
+                            <ExternalLink className="w-3 h-3" />
+                          </a>
+                        </div>
+                        <div className="h-48 w-full">
+                          <iframe
+                            src={mapEmbedUrl}
+                            width="100%"
+                            height="100%"
+                            style={{ border: 0 }}
+                            allowFullScreen
+                            loading="lazy"
+                            referrerPolicy="no-referrer-when-downgrade"
+                            title="Lokasi Kantor CITS Indonesia"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </SpotlightCard>
               </ScrollReveal>
-
-              <div className="space-y-3.5">
-                {/* Address Card */}
-                <ScrollReveal delay={0.1}>
-                  <div className="p-5 rounded-2xl bg-slate-50 dark:bg-[#16162c] border border-gray-200 dark:border-white/10 flex items-start gap-4 hover:border-orange-500/40 transition-all shadow-sm">
-                    <div className={`w-12 h-12 rounded-xl bg-orange-100 dark:bg-orange-950/60 border border-orange-200/80 dark:border-orange-800/60 flex items-center justify-center shrink-0 mt-0.5 ${accentStyles.accent}`}>
-                      <MapPin className="w-5 h-5" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <h4 className="font-bold text-dark dark:text-white text-sm">Alamat Kantor Operasional</h4>
-                      <p className="mt-1 text-xs md:text-sm text-gray-700 dark:text-white/85 leading-relaxed whitespace-pre-line">
-                        {contactInfo?.address ||
-                          "Gedung Wisma Mampang, Lantai 5\nJl. Mampang Prapatan No. 1\nJakarta Selatan 12790, DKI Jakarta"}
-                      </p>
-                    </div>
-                  </div>
-                </ScrollReveal>
-
-                {/* Phone Card with Click-to-Call & Copy button */}
-                <ScrollReveal delay={0.15}>
-                  <div className="p-5 rounded-2xl bg-slate-50 dark:bg-[#16162c] border border-gray-200 dark:border-white/10 flex items-start gap-4 hover:border-orange-500/40 transition-all shadow-sm">
-                    <div className={`w-12 h-12 rounded-xl bg-orange-100 dark:bg-orange-950/60 border border-orange-200/80 dark:border-orange-800/60 flex items-center justify-center shrink-0 mt-0.5 ${accentStyles.accent}`}>
-                      <Phone className="w-5 h-5" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center justify-between gap-2">
-                        <h4 className="font-bold text-dark dark:text-white text-sm">Telepon Kantor</h4>
-                        <Button
-                          variant="unstyled"
-                          size="none"
-                          type="button"
-                          onClick={() => handleCopy(contactInfo?.phone || "(021) 39719677", "phone")}
-                          className={`inline-flex items-center gap-1 rounded bg-orange-100/70 px-2 py-0.5 text-[11px] font-semibold transition-colors hover:bg-orange-100 dark:bg-orange-950/50 dark:hover:bg-orange-950/80 ${accentStyles.text}`}
-                          title="Salin nomor telepon"
-                        >
-                          {copiedKey === "phone" ? (
-                            <>
-                              <CheckCheck className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
-                              <span>Tersalin</span>
-                            </>
-                          ) : (
-                            <>
-                              <Copy className="w-3 h-3" />
-                              <span>Salin</span>
-                            </>
-                          )}
-                        </Button>
-                      </div>
-                      <a
-                        href={phoneUrl || undefined}
-                        className={`mt-1 inline-block text-xs md:text-sm font-bold hover:underline ${accentStyles.text}`}
-                      >
-                        {contactInfo.phone}
-                      </a>
-                      <span className="block mt-0.5 text-[11px] text-gray-700 dark:text-white/70">
-                        {contactInfo.workingHours}
-                      </span>
-                    </div>
-                  </div>
-                </ScrollReveal>
-
-                {/* Email Card with Click-to-Mail & Copy button */}
-                <ScrollReveal delay={0.2}>
-                  <div className="p-5 rounded-2xl bg-slate-50 dark:bg-[#16162c] border border-gray-200 dark:border-white/10 flex items-start gap-4 hover:border-orange-500/40 transition-all shadow-sm">
-                    <div className={`w-12 h-12 rounded-xl bg-orange-100 dark:bg-orange-950/60 border border-orange-200/80 dark:border-orange-800/60 flex items-center justify-center shrink-0 mt-0.5 ${accentStyles.accent}`}>
-                      <Mail className="w-5 h-5" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center justify-between gap-2">
-                        <h4 className="font-bold text-dark dark:text-white text-sm">Email Korespondensi Resmi</h4>
-                        <Button
-                          variant="unstyled"
-                          size="none"
-                          type="button"
-                          onClick={() => handleCopy(contactInfo?.email || "info@citsindonesia.co.id", "email")}
-                          className={`inline-flex items-center gap-1 rounded bg-orange-100/70 px-2 py-0.5 text-[11px] font-semibold transition-colors hover:bg-orange-100 dark:bg-orange-950/50 dark:hover:bg-orange-950/80 ${accentStyles.text}`}
-                          title="Salin alamat email"
-                        >
-                          {copiedKey === "email" ? (
-                            <>
-                              <CheckCheck className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
-                              <span>Tersalin</span>
-                            </>
-                          ) : (
-                            <>
-                              <Copy className="w-3 h-3" />
-                              <span>Salin</span>
-                            </>
-                          )}
-                        </Button>
-                      </div>
-                      <a
-                        href={`mailto:${contactInfo?.email || "info@citsindonesia.co.id"}`}
-                        className={`mt-1 inline-block text-xs md:text-sm font-bold hover:underline break-all ${accentStyles.text}`}
-                      >
-                        {contactInfo?.email || "info@citsindonesia.co.id"}
-                      </a>
-                      <span className="block mt-0.5 text-[11px] text-gray-700 dark:text-white/70">
-                        Untuk penawaran, KAK, dan surat dinas
-                      </span>
-                    </div>
-                  </div>
-                </ScrollReveal>
-
-                {whatsappUrl && (
-                  <a
-                    href={whatsappUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-4 rounded-2xl border border-gray-200 bg-slate-50 p-5 hover:border-orange-400 dark:border-white/10 dark:bg-[#16162c]"
-                  >
-                    <MessageSquare className={`size-5 shrink-0 ${accentStyles.accent}`} />
-                    <span className="min-w-0 text-sm">
-                      <span className="block font-semibold">WhatsApp</span>
-                      <span className="mt-1 block break-words text-slate-600 dark:text-slate-300">
-                        {contactInfo.emergencyPhone}
-                      </span>
-                    </span>
-                  </a>
-                )}
-                {/* Interactive Google Maps Card */}
-                <ScrollReveal delay={0.25}>
-                  <div className="rounded-2xl overflow-hidden border border-gray-200 dark:border-white/10 shadow-sm bg-slate-100 dark:bg-slate-900">
-                    <div className="p-3 bg-slate-50 dark:bg-[#16162c] border-b border-gray-200 dark:border-white/10 flex items-center justify-between text-xs">
-                      <span className="font-semibold text-dark dark:text-white flex items-center gap-1.5">
-                        <MapPin className={`w-3.5 h-3.5 ${accentStyles.accent}`} />
-                        Peta Lokasi Kantor
-                      </span>
-                      <a
-                        href={mapUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={`inline-flex items-center gap-1 text-[11px] font-semibold hover:underline ${accentStyles.text}`}
-                      >
-                        Buka di Google Maps
-                        <ExternalLink className="w-3 h-3" />
-                      </a>
-                    </div>
-                    <div className="h-48 w-full">
-                      <iframe
-                        src={mapEmbedUrl}
-                        width="100%"
-                        height="100%"
-                        style={{ border: 0 }}
-                        allowFullScreen
-                        loading="lazy"
-                        referrerPolicy="no-referrer-when-downgrade"
-                        title="Lokasi Kantor CITS Indonesia"
-                      />
-                    </div>
-                  </div>
-                </ScrollReveal>
-              </div>
             </div>
 
             {/* Right Column: Inquire Form (Span 7) */}
@@ -432,7 +459,9 @@ function ContactPageContent({
                             Sampaikan detail kebutuhan instansi Anda. Kami siap merespons segera.
                           </p>
                         </div>
-                        <div className={`hidden sm:flex w-11 h-11 rounded-xl bg-orange-100 dark:bg-orange-950/60 border border-orange-200/80 dark:border-orange-800/60 items-center justify-center shrink-0 ${accentStyles.accent}`}>
+                        <div
+                          className={`hidden sm:flex w-11 h-11 rounded-xl bg-orange-100 dark:bg-orange-950/60 border border-orange-200/80 dark:border-orange-800/60 items-center justify-center shrink-0 ${accentStyles.accent}`}
+                        >
                           <MessageSquare className="w-5 h-5" />
                         </div>
                       </div>

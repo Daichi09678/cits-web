@@ -15,8 +15,9 @@ export async function GET(req: Request) {
     }
     const products = all ? await DbRepo.getAllProducts() : await DbRepo.getActiveProducts();
     return NextResponse.json({ success: true, data: products });
-  } catch (e: any) {
-    return NextResponse.json({ success: false, message: e.message }, { status: 500 });
+  } catch (e: unknown) {
+    const message = e instanceof Error ? e.message : "Terjadi kesalahan pada server.";
+    return NextResponse.json({ success: false, message }, { status: 500 });
   }
 }
 
@@ -54,7 +55,8 @@ export async function POST(req: Request) {
 
     const saved = await DbRepo.createProduct(newProduct);
     return NextResponse.json({ success: true, data: saved }, { status: 201 });
-  } catch (e: any) {
-    return NextResponse.json({ success: false, message: e.message }, { status: 500 });
+  } catch (e: unknown) {
+    const message = e instanceof Error ? e.message : "Terjadi kesalahan pada server.";
+    return NextResponse.json({ success: false, message }, { status: 500 });
   }
 }

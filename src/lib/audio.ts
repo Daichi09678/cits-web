@@ -2,7 +2,8 @@
 export function playNewMessageSound(): void {
   if (typeof window === "undefined") return;
   try {
-    const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
+    type WindowWithWebkitAudio = Window & { webkitAudioContext?: typeof AudioContext };
+    const AudioCtx = window.AudioContext || (window as WindowWithWebkitAudio).webkitAudioContext;
     if (!AudioCtx) return;
     const ctx = new AudioCtx();
     if (ctx.state === "suspended") {

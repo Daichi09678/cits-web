@@ -38,7 +38,7 @@ export function TeamDirectory({ members, loading, error, onRetry }: TeamDirector
       aria-label="Direktori anggota tim"
       className="scroll-mt-24 bg-white pt-2 pb-2 sm:pt-3 dark:bg-[#1A1A2E]"
     >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {error && published.length > 0 && (
           <div
             role="status"

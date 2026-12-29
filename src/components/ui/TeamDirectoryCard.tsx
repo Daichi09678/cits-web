@@ -7,7 +7,9 @@ import type { TeamMember } from "@/lib/team";
 export default function TeamDirectoryCard({ member, onSelect }: { member: TeamMember; onSelect: () => void }) {
   return (
     <article className="relative flex h-full min-h-32 min-w-0 items-stretch gap-4 overflow-hidden rounded-xl border border-slate-200 bg-white transition-colors duration-150 hover:border-orange-300 hover:bg-orange-50/20 dark:border-white/10 dark:bg-transparent dark:hover:border-orange-400/40">
-      <div className={`relative flex w-24 shrink-0 items-center justify-center overflow-hidden bg-[#FFF0E5] sm:w-28 dark:bg-orange-500/10 ${accentStyles.accent}`}>
+      <div
+        className={`relative flex w-24 shrink-0 items-center justify-center overflow-hidden bg-[#FFF0E5] sm:w-28 dark:bg-orange-500/10 ${accentStyles.accent}`}
+      >
         {member.photoUrl ? (
           <Image
             src={member.photoUrl}

@@ -7,7 +7,7 @@ import FormFeedback from "@/components/ui/FormFeedback";
 import Image from "next/image";
 import { Briefcase, Plus, Search, Edit, Trash2, CheckCircle2, ExternalLink, Building2, Award } from "lucide-react";
 import AdminTopbar from "@/components/pages/admin/AdminTopbar";
-import PortfolioEditor from "@/components/pages/admin-portfolio/PortfolioEditor";
+import PortfolioEditor from "@/components/admin/portfolio/PortfolioEditor";
 import type { PortfolioEditorState } from "./usePortfolioEditor";
 import PortfolioEditorDialog from "./PortfolioEditorDialog";
 

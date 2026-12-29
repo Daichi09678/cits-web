@@ -55,7 +55,7 @@ test("the product category editor preserves unconfirmed choices and retries only
   let closed = 0,
     fail = true;
   const Editor = load(
-    "components/pages/admin-products/ProductCategoryEditor.tsx",
+    "components/admin/products/ProductCategoryEditor.tsx",
     { ...runtime, react: state.react },
     { Error }
   ).default;
@@ -105,6 +105,9 @@ function page(readOnly = false) {
     "app/(admin)/admin/products/page.tsx",
     {
       ...runtime,
+      "next/image": {
+        default: ({ fill: _fill, unoptimized: _unoptimized, ...props }) => React.createElement("img", props),
+      },
       react: state.react,
       "@/lib/auth": { useAdminAuth: () => ({ session: { user: {} } }) },
       "@/lib/internalAccess": { canPerformAction: () => !readOnly },
@@ -135,8 +138,8 @@ function page(readOnly = false) {
       },
       "@/components/admin/Pagination": { default: () => null },
       "@/components/admin/ChipField": { default: () => null },
-      "@/components/pages/admin-products/ProductSpecificationFields": { default: () => null },
-      "@/components/pages/admin-products/ProductCategoryEditor": { default: Category },
+      "@/components/admin/products/ProductSpecificationFields": { default: () => null },
+      "@/components/admin/products/ProductCategoryEditor": { default: Category },
       "@/components/ui/ProductDetailsDialog": { default: () => null },
       "@/lib/catalogSearch": load("lib/catalogSearch.ts"),
     },

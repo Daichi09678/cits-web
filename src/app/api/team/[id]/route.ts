@@ -6,6 +6,24 @@ import { TeamRepo } from "@/lib/teamServer";
 
 type Context = { params: Promise<{ id: string }> };
 
+export async function GET(req: Request, context: Context) {
+  const denied = await requireAdmin(req, "team", "view");
+  if (denied) return denied;
+  const { id } = await context.params;
+  try {
+    const members = await TeamRepo.list();
+    const member = members.find((item) => item.id === id);
+    return member
+      ? NextResponse.json({ success: true, data: member }, { headers: { "Cache-Control": "no-store" } })
+      : notFound("Anggota tim tidak ditemukan.");
+  } catch {
+    return NextResponse.json(
+      { success: false, message: "Detail anggota tim belum dapat dimuat. Silakan coba lagi." },
+      { status: 503 }
+    );
+  }
+}
+
 export async function PUT(req: Request, context: Context) {
   const denied = await requireAdmin(req, "team", "edit");
   if (denied) return denied;

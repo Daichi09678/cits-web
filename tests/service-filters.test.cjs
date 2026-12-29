@@ -78,7 +78,7 @@ function app(readOnly = false) {
       "@/components/ui/ServicePhoto": { default: () => null },
       "@/lib/serviceCatalog": catalog,
       "@/lib/catalogSearch": load("lib/catalogSearch.ts"),
-      "@/components/pages/admin-services/ServiceCaseStudyPicker": { default: () => null },
+      "@/components/admin/services/ServiceCaseStudyPicker": { default: () => null },
       "@/components/ui/useModalFocus": { useModalFocus: () => ({ current: null }) },
       "@/lib/auth": {
         useAdminAuth: () => ({

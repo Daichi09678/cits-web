@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import { BackOfficeInput as Input, BackOfficeTextarea as Textarea } from "@/components/ui/Input";
 import { BackOfficeButton as Button } from "@/components/ui/Button";
 import FieldLabel from "@/components/ui/FieldLabel";
@@ -7,7 +8,7 @@ import FormFeedback from "@/components/ui/FormFeedback";
 import { Trash2, CheckCircle2, Image as ImageIcon, Upload } from "lucide-react";
 import AdminModal from "@/components/pages/admin/AdminModal";
 import ChipField from "@/components/admin/ChipField";
-import ProductSpecificationFields from "@/components/pages/admin-products/ProductSpecificationFields";
+import ProductSpecificationFields from "@/components/admin/products/ProductSpecificationFields";
 import { FEATURE_PRESETS, TAG_PRESETS, csvToList, listToCsv } from "./constants";
 import type { ProductManagementEditorState } from "./useProductManagementEditor";
 
@@ -149,7 +150,14 @@ export default function ProductManagementDialog({ editor }: { editor: ProductMan
             {formImage ? (
               <div className="relative rounded-xl overflow-hidden border border-slate-200 dark:border-white/10 bg-white dark:bg-[#121224] p-3 flex items-center gap-3.5 shadow-2xs">
                 <div className="relative w-20 h-20 rounded-xl overflow-hidden bg-slate-100 dark:bg-white/10 border border-slate-200 dark:border-white/20 shrink-0">
-                  <img src={formImage} alt="Preview Foto Produk" className="w-full h-full object-cover" />
+                  <Image
+                    src={formImage}
+                    alt="Preview Foto Produk"
+                    fill
+                    unoptimized
+                    sizes="80px"
+                    className="object-cover"
+                  />
                 </div>
                 <div className="flex-1 min-w-0 space-y-1.5">
                   <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-600 dark:text-emerald-400">

@@ -237,7 +237,7 @@ function guardSqlClient(raw: postgres.Sql): postgres.Sql {
 // kolom jsonb benar-benar menyimpan objek/array, bukan JSON string. Interface TS
 // biasa tidak punya index signature, jadi cast-nya dipusatkan di sini.
 function jsonb(sql: postgres.Sql, value: unknown) {
-  return sql.json(value as any);
+  return sql.json(value as postgres.JSONValue);
 }
 
 // Beberapa kolom JSONB terlanjur tersimpan sebagai JSON *string* (double-encoded)
@@ -300,9 +300,9 @@ export async function ensureDbReady(): Promise<void> {
     for (const statement of migrations) {
       try {
         await sql.unsafe(statement, [], { prepare: false });
-      } catch (e: any) {
+      } catch (e: unknown) {
         allApplied = false;
-        console.warn("DB migration schema notice:", e?.message || e);
+        console.warn("DB migration schema notice:", e instanceof Error ? e.message : e);
       }
     }
     // Kolom created_at lama bertipe "timestamp without time zone" sehingga driver
@@ -334,8 +334,8 @@ export async function ensureDbReady(): Promise<void> {
           await migrationClient.end({ timeout: 5 });
         }
       }
-    } catch (e: any) {
-      console.warn("DB migration created_at notice:", e?.message || e);
+    } catch (e: unknown) {
+      console.warn("DB migration created_at notice:", e instanceof Error ? e.message : e);
     }
 
     if (allApplied) {
@@ -417,20 +417,20 @@ export const DbRepo = {
           SELECT id, name, category, description, details, specifications, features, tags, icon, image, is_active, show_on_home, updated_at
           FROM products ORDER BY created_at DESC;
         `;
-        return rows.map((r: any) => ({
-          id: r.id,
-          name: r.name,
-          category: r.category,
-          description: r.description,
-          details: r.details || "",
+        return rows.map((r) => ({
+          id: r.id as string,
+          name: r.name as string,
+          category: r.category as string,
+          description: r.description as string,
+          details: (r.details as string) || "",
           specifications: asJson(r.specifications, []),
           features: asJson(r.features, []),
           tags: asJson(r.tags, []),
-          icon: r.icon,
-          image: r.image,
-          isActive: r.is_active,
+          icon: r.icon as string,
+          image: r.image as string | undefined,
+          isActive: Boolean(r.is_active),
           showOnHome: r.show_on_home !== false,
-          updatedAt: r.updated_at ? new Date(r.updated_at).toISOString() : new Date().toISOString(),
+          updatedAt: r.updated_at ? new Date(r.updated_at as string | Date).toISOString() : new Date().toISOString(),
         }));
       } catch (e) {
         console.error("DB Error getAllProducts:", e);
@@ -544,21 +544,21 @@ export const DbRepo = {
           WHERE created_at >= NOW() - make_interval(days => ${retentionDays})
           ORDER BY created_at DESC;
         `;
-        const mapped = rows.map((r: any) => ({
-          id: r.id,
-          name: r.name,
-          email: r.email,
-          phone: r.phone,
-          company: r.company,
-          serviceRequested: r.service_requested,
-          productId: r.product_id || undefined,
-          productRequested: r.product_requested || undefined,
+        const mapped = rows.map((r) => ({
+          id: r.id as string,
+          name: r.name as string,
+          email: r.email as string,
+          phone: r.phone as string,
+          company: r.company as string,
+          serviceRequested: r.service_requested as string,
+          productId: (r.product_id as string) || undefined,
+          productRequested: (r.product_requested as string) || undefined,
           consultation: asJson<ConsultationDetails | undefined>(r.consultation_details, undefined),
-          message: r.message,
-          status: r.status,
-          dealStage: (r.deal_stage as any) || "baru",
-          dealNotes: r.deal_notes || "",
-          createdAt: r.created_at ? new Date(r.created_at).toISOString() : new Date().toISOString(),
+          message: r.message as string,
+          status: r.status as ContactMessage["status"],
+          dealStage: (r.deal_stage as DealStage | undefined) || "baru",
+          dealNotes: (r.deal_notes as string) || "",
+          createdAt: r.created_at ? new Date(r.created_at as string | Date).toISOString() : new Date().toISOString(),
         }));
         if (mapped.length > 0) {
           memoryDb.messages = mapped;
@@ -823,8 +823,7 @@ export const DbRepo = {
           const r = rows[0];
           return {
             title: r.title,
-            subtitle:
-              typeof r.subtitle === "string" ? r.subtitle.replace(/(\S)\s+\?\s+(\S)/g, "$1 — $2") : r.subtitle,
+            subtitle: typeof r.subtitle === "string" ? r.subtitle.replace(/(\S)\s+\?\s+(\S)/g, "$1 — $2") : r.subtitle,
             story: r.story,
             vision: r.vision,
             mission: asJson(r.mission, memoryDb.aboutData.mission),
@@ -883,12 +882,12 @@ export const DbRepo = {
           SELECT id, name, logo, category, is_active, show_on_home
           FROM clients ORDER BY created_at ASC;
         `;
-        return rows.map((r: any) => ({
-          id: r.id,
-          name: r.name,
-          logo: r.logo,
-          category: r.category,
-          isActive: r.is_active,
+        return rows.map((r) => ({
+          id: r.id as string,
+          name: r.name as string,
+          logo: r.logo as string,
+          category: r.category as ClientPartner["category"],
+          isActive: Boolean(r.is_active),
           showOnHome: r.show_on_home !== false,
         }));
       } catch (e) {

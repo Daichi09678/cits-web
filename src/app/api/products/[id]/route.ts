@@ -12,8 +12,9 @@ export async function GET(req: Request, context: { params: Promise<{ id: string 
       return NextResponse.json({ success: false, message: "Produk tidak ditemukan." }, { status: 404 });
     }
     return NextResponse.json({ success: true, data: prod });
-  } catch (e: any) {
-    return NextResponse.json({ success: false, message: e.message }, { status: 500 });
+  } catch (e: unknown) {
+    const message = e instanceof Error ? e.message : "Terjadi kesalahan pada server.";
+    return NextResponse.json({ success: false, message }, { status: 500 });
   }
 }
 
@@ -39,8 +40,9 @@ export async function PUT(req: Request, context: { params: Promise<{ id: string 
       return NextResponse.json({ success: false, message: "Produk tidak ditemukan." }, { status: 404 });
     }
     return NextResponse.json({ success: true, data: updated });
-  } catch (e: any) {
-    return NextResponse.json({ success: false, message: e.message }, { status: 500 });
+  } catch (e: unknown) {
+    const message = e instanceof Error ? e.message : "Terjadi kesalahan pada server.";
+    return NextResponse.json({ success: false, message }, { status: 500 });
   }
 }
 
@@ -51,7 +53,8 @@ export async function DELETE(req: Request, context: { params: Promise<{ id: stri
     const { id } = await context.params;
     await DbRepo.deleteProduct(id);
     return NextResponse.json({ success: true, message: "Produk berhasil dihapus." });
-  } catch (e: any) {
-    return NextResponse.json({ success: false, message: e.message }, { status: 500 });
+  } catch (e: unknown) {
+    const message = e instanceof Error ? e.message : "Terjadi kesalahan pada server.";
+    return NextResponse.json({ success: false, message }, { status: 500 });
   }
 }

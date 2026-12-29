@@ -1,7 +1,7 @@
 "use client";
 
-import ClientManagementEditor from "@/components/pages/admin-clients/ClientManagementEditor";
-import useClientManagementEditor from "@/components/pages/admin-clients/useClientManagementEditor";
+import ClientManagementEditor from "@/components/admin/clients/ClientManagementEditor";
+import useClientManagementEditor from "@/components/admin/clients/useClientManagementEditor";
 
 export default function AdminClientsPage() {
   const editor = useClientManagementEditor();

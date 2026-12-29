@@ -66,7 +66,7 @@
 .portrait {
   position: relative;
   display: grid;
-  height: clamp(13rem, 76vw, 24rem);
+  height: clamp(11rem, 48vw, 17rem);
   place-items: center;
   overflow: hidden;
   background: var(--profile-photo-surface);
@@ -79,7 +79,7 @@
 
 .initials {
   color: var(--profile-position);
-  font-size: clamp(3rem, 7vw, 5.5rem);
+  font-size: clamp(2.25rem, 4.5vw, 3.25rem);
   font-weight: 700;
   line-height: 1;
 }
@@ -88,45 +88,45 @@
   display: grid;
   min-width: 0;
   align-content: start;
-  gap: clamp(1.5rem, 2.45vw, 2.5rem);
-  padding: 1.5rem clamp(1.25rem, 3.1vw, 3rem) 2rem;
-  font-size: clamp(1rem, 0.82rem + 0.42vw, 1.25rem);
-  line-height: 1.55;
+  gap: 1.25rem;
+  padding: 1.375rem 1.375rem 1.75rem;
+  font-size: 0.9375rem;
+  line-height: 1.6;
   overflow-wrap: anywhere;
 }
 
 .name {
   color: var(--profile-heading);
-  font-size: clamp(2rem, 3.3vw, 3.375rem);
+  font-size: clamp(1.375rem, 2vw, 1.75rem);
   font-weight: 750;
-  letter-spacing: -0.035em;
-  line-height: 1.08;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
 }
 
 .position {
-  margin-top: 0.4rem;
+  margin-top: 0.25rem;
   color: var(--profile-position);
-  font-size: clamp(1.125rem, 1.9vw, 1.75rem);
-  font-weight: 650;
-  line-height: 1.3;
+  font-size: clamp(0.9375rem, 1.15vw, 1.0625rem);
+  font-weight: 600;
+  line-height: 1.35;
 }
 
 .sectionTitle {
   position: relative;
-  margin-bottom: 0.6rem;
-  padding-inline-start: 1rem;
+  margin-bottom: 0.45rem;
+  padding-inline-start: 0.75rem;
   color: var(--profile-heading);
-  font-size: clamp(1.25rem, 1.9vw, 1.75rem);
+  font-size: 1rem;
   font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.25;
+  letter-spacing: -0.015em;
+  line-height: 1.35;
 }
 
 .sectionTitle::before {
   position: absolute;
-  inset-block-start: 0.17em;
+  inset-block-start: 0.18em;
   inset-inline-start: 0;
-  width: 0.25rem;
+  width: 0.2rem;
   height: 0.9em;
   border-radius: 1rem;
   background: var(--profile-accent);
@@ -135,6 +135,40 @@
 
 .description {
   white-space: pre-line;
+}
+
+.emptyDescription {
+  display: grid;
+  justify-items: start;
+  gap: 0.875rem;
+  border: 1px dashed var(--profile-border);
+  border-radius: 0.875rem;
+  padding: 1rem 1.125rem;
+  font-size: clamp(0.875rem, 0.82rem + 0.2vw, 1rem);
+}
+
+.contactLink {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.75rem;
+  background: #c2410c;
+  padding: 0.625rem 1.125rem;
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 650;
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+}
+
+.contactLink:hover {
+  background: #9a3412;
+}
+
+.contactLink:focus-visible {
+  outline: 2px solid var(--profile-position);
+  outline-offset: 2px;
 }
 
 .projectRoles {
@@ -154,10 +188,10 @@
 
 .details {
   display: grid;
-  gap: 0.4rem;
+  gap: 0.35rem;
   border-top: 1px solid var(--profile-border);
-  padding-top: 1rem;
-  font-size: clamp(0.875rem, 0.78rem + 0.25vw, 1rem);
+  padding-top: 0.875rem;
+  font-size: 0.875rem;
 }
 
 .details dt,
@@ -171,16 +205,16 @@
 
 @media (min-width: 48rem) {
   .dialog {
-    --profile-height: min(81dvh, 51rem, max(35rem, 55vw));
+    --profile-height: min(86dvh, 40rem);
 
-    width: min(90vw, 88rem);
+    width: min(90vw, 56rem);
     max-width: none;
   }
 
   .close {
-    inset-block-start: clamp(0.75rem, 1.2vw, 1.25rem);
-    inset-inline-end: clamp(0.75rem, 1.2vw, 1.25rem);
-    background: transparent;
+    inset-block-start: 0.875rem;
+    inset-inline-end: 0.875rem;
+    background: var(--profile-surface);
   }
 
   .scrollArea {
@@ -189,7 +223,8 @@
 
   .layout {
     display: grid;
-    grid-template-columns: minmax(0, 41%) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 36%) minmax(0, 1fr);
+    min-height: 100%;
   }
 
   .portrait {
@@ -199,7 +234,8 @@
   }
 
   .content {
-    padding-block: clamp(3.5rem, 4vw, 4rem) clamp(2rem, 3vw, 3rem);
-    padding-inline-end: max(3.75rem, calc(2.875rem + 1.2vw));
+    gap: 1.25rem;
+    padding-block: 1.75rem 2rem;
+    padding-inline: 1.75rem 3.5rem;
   }
 }

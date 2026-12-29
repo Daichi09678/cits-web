@@ -147,7 +147,6 @@ const wrap = ({ children }) => React.createElement("div", null, children);
 const link = ({ href, children, ...props }) => React.createElement("a", { href, ...props }, children);
 const photo = ({ name }) => React.createElement("span", null, name);
 const catalog = load("lib/serviceCatalog.ts", { "@/data/serviceDetails": load("data/serviceDetails.ts") });
-const finder = load("lib/catalogFinder.ts", { "@/lib/serviceCatalog": catalog });
 const PublicSelect = load("components/pages/public/PublicSelect.tsx", {
   react: React,
   "react/jsx-runtime": require("react/jsx-runtime"),
@@ -167,10 +166,10 @@ const shared = {
   "@/components/ui/SpotlightCard": { default: wrap },
   "@/lib/serviceCatalog": catalog,
   "@/lib/consultation": load("lib/consultation.ts", {}, { URLSearchParams }),
-  "@/lib/catalogFinder": finder,
   "next/navigation": { useRouter: () => ({ push() {} }) },
 };
-const FeaturedCatalog = load("components/ui/FeaturedCatalog.tsx", shared).default;
+const HomeServicesShowcase = load("components/pages/home/HomeServicesShowcase.tsx", shared).default;
+const HomeProductsShowcase = load("components/pages/home/HomeProductsShowcase.tsx", shared).default;
 const HeroMockup = load("components/ui/HeroMockup.tsx", {
   ...shared,
   "framer-motion": { motion: { div: wrap } },
@@ -221,13 +220,13 @@ function renderHome(landingData, overrides = {}) {
       }),
     },
     "@/components/animations/ScrollReveal": { default: wrap },
-    "@/components/animations/Counter": { default: ({ value }) => React.createElement("span", null, value) },
     "@/components/animations/ParticleNetwork": { default: () => null },
     "@/components/animations/FloatingShapes": { default: () => null },
     "@/components/ui/HeroMockup": { default: HeroMockup },
     "@/components/ui/GridPattern": { default: () => null },
     "@/components/ui/GradientText": { default: wrap },
-    "@/components/ui/FeaturedCatalog": { default: FeaturedCatalog },
+    "@/components/pages/home/HomeServicesShowcase": { default: HomeServicesShowcase },
+    "@/components/pages/home/HomeProductsShowcase": { default: HomeProductsShowcase },
     "@/components/ui/AboutHomeHighlights": { default: () => null },
     "@/components/ui/ManagedTeamSection": { default: () => null },
     "@/lib/publicPageContentClient": { usePublicPageContent: () => ({ content: {} }) },
@@ -297,10 +296,26 @@ test("unchecked homepage sections and deliberately empty text never restore hard
   assert.doesNotMatch(renderHome(data, { clients: [] }), /Kementerian|Mitra terpilih/);
 });
 
-test("all selected products appear on the homepage, including selections after the fifth item", () => {
-  const products = Array.from({ length: 7 }, (_, index) => product(`pilihan-${index + 1}`, true));
-  const html = renderHome(initial.initialLandingPageData, { activeProducts: products });
-  for (const item of products) assert.ok(html.includes(`data-product-id="${item.id}"`));
+test("homepage showcases at most three services and three products with full descriptions and no store form", () => {
+  const products = Array.from({ length: 7 }, (_, index) => ({
+    ...product(`pilihan-${index + 1}`, true),
+    description: `Deskripsi lengkap produk ${index + 1} untuk organisasi dan instansi pemerintah.`,
+  }));
+  const services = Array.from({ length: 5 }, (_, index) => ({
+    ...service(`layanan-${index + 1}`, true),
+    desc: `Deskripsi lengkap layanan ${index + 1} dengan standar rekayasa enterprise.`,
+  }));
+  const html = renderHome(initial.initialLandingPageData, { activeProducts: products, services });
+  assert.doesNotMatch(html, /<form/);
+  assert.doesNotMatch(html, /type="search"|type="radio"|type="checkbox"/);
+  for (const [index, item] of products.entries()) {
+    assert.equal(html.includes(`data-product-id="${item.id}"`), index < 3);
+    assert.equal(html.includes(item.description), index < 3);
+  }
+  for (const [index, item] of services.entries()) {
+    assert.equal(html.includes(`data-home-service="${item.id}"`), index < 3);
+    assert.equal(html.includes(item.desc), index < 3);
+  }
 });
 
 test("homepage uses the company profile statistics verbatim without a duplicate team CTA", () => {
@@ -322,6 +337,44 @@ test("homepage uses the company profile statistics verbatim without a duplicate 
   assert.doesNotMatch(html, /Kenali Tim CITS Indonesia/);
   const cleared = renderHome(landing, { aboutData: { ...profile, stats: [] } });
   assert.doesNotMatch(cleared, /Proyek terkonfirmasi|9999\+/);
+});
+
+test("homepage mounts the four-member team preview section", () => {
+  let receivedLimit;
+  const Home = load("app/(public)/page.tsx", {
+    ...shared,
+    "@/data/initialData": initial,
+    "@/stores/citsStore": {
+      useCitsStore: () => ({
+        landingData: initial.initialLandingPageData,
+        clients: [],
+        services: [],
+        activeProducts: [],
+        activeCaseStudies: [],
+      }),
+    },
+    "@/components/animations/ScrollReveal": { default: wrap },
+    "@/components/animations/ParticleNetwork": { default: () => null },
+    "@/components/animations/FloatingShapes": { default: () => null },
+    "@/components/ui/HeroMockup": { default: HeroMockup },
+    "@/components/ui/GridPattern": { default: () => null },
+    "@/components/ui/GradientText": { default: wrap },
+    "@/components/pages/home/HomeServicesShowcase": { default: HomeServicesShowcase },
+    "@/components/pages/home/HomeProductsShowcase": { default: HomeProductsShowcase },
+    "@/components/ui/AboutHomeHighlights": { default: () => null },
+    "@/components/ui/ManagedTeamSection": {
+      default: ({ limit }) => {
+        receivedLimit = limit;
+        return React.createElement("section", { "data-testid": "home-team-preview" }, "Lihat Seluruh Tim");
+      },
+    },
+    "@/lib/publicPageContentClient": { usePublicPageContent: () => ({ content: {} }) },
+    "@/components/pages/public/CompanyBrand": { useCompanyContent: () => ({}) },
+    "@/components/pages/home/ClientLogoList": { default: () => null },
+  }).default;
+  const html = renderToStaticMarkup(React.createElement(Home));
+  assert.equal(receivedLimit, 4);
+  assert.match(html, /data-testid="home-team-preview"/);
 });
 
 test("database failures preserve the last saved homepage data", async () => {
