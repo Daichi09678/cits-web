@@ -35,6 +35,8 @@ test("public navigation prioritizes the company profile and includes only availa
   ]);
   assert.match(html, /href="\/about" aria-current="page"/);
   assert.doesNotMatch(html, /href="\/(?:team|career|news)"/);
+  assert.match(html, /<header[^>]*class="[^"]*sticky top-0[^"]*w-full/);
+  assert.doesNotMatch(html, /rounded-2xl|translate-y-3/);
 });
 
 test("integrated company team section reuses the managed directory and provides a stable anchor", () => {
@@ -73,4 +75,26 @@ test("existing team URLs redirect to the integrated company section", () => {
   }).default;
   assert.throws(() => TimPage(), /NEXT_REDIRECT/);
   assert.deepEqual(timCalls, ["/about#tim-kami"]);
+});
+
+test("Indonesian and legacy route aliases define permanent redirects in next.config.ts", async () => {
+  const path = require("node:path");
+  const fs = require("node:fs");
+  const source = fs.readFileSync(path.join(process.cwd(), "next.config.ts"), "utf8");
+  for (const [from, to] of [
+    ["/tim", "/about#tim-kami"],
+    ["/team", "/about#tim-kami"],
+    ["/tentang-kami", "/about"],
+    ["/portofolio", "/portfolio"],
+    ["/layanan", "/services"],
+    ["/produk", "/products"],
+    ["/hubungi-kami", "/contact"],
+    ["/kontak", "/contact"],
+  ]) {
+    assert.match(
+      source,
+      new RegExp(`source:\\s*"${from}"[^}]*destination:\\s*"${to}"[^}]*permanent:\\s*true`),
+      `${from} -> ${to}`
+    );
+  }
 });

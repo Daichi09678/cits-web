@@ -60,8 +60,9 @@ export async function GET() {
   try {
     const info = await DbRepo.getContactInfo();
     return NextResponse.json({ success: true, data: info });
-  } catch (e: any) {
-    return NextResponse.json({ success: false, message: e.message }, { status: 500 });
+  } catch (e: unknown) {
+    const message = e instanceof Error ? e.message : "Terjadi kesalahan pada server.";
+    return NextResponse.json({ success: false, message }, { status: 500 });
   }
 }
 
@@ -95,7 +96,8 @@ export async function PUT(req: Request) {
       message: "Informasi kontak kantor berhasil diperbarui.",
       data: updated,
     });
-  } catch (e: any) {
-    return NextResponse.json({ success: false, message: e.message }, { status: 500 });
+  } catch (e: unknown) {
+    const message = e instanceof Error ? e.message : "Terjadi kesalahan pada server.";
+    return NextResponse.json({ success: false, message }, { status: 500 });
   }
 }

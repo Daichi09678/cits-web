@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import { adminAccent, adminAction } from "@/components/pages/admin/accentStyles";
 import { BackOfficeInput as Input } from "@/components/ui/Input";
 
@@ -6,7 +7,7 @@ import { Package, Plus, Search, Edit, Trash2, X } from "lucide-react";
 import AdminTopbar from "@/components/pages/admin/AdminTopbar";
 import CatalogDeleteDetails from "@/components/admin/CatalogDeleteDetails";
 import Pagination from "@/components/admin/Pagination";
-import ProductCategoryEditor from "@/components/pages/admin-products/ProductCategoryEditor";
+import ProductCategoryEditor from "@/components/admin/products/ProductCategoryEditor";
 import { defaultCategories } from "./constants";
 import type { ProductManagementEditorState } from "./useProductManagementEditor";
 import ProductManagementDialog from "./ProductManagementDialog";
@@ -162,7 +163,14 @@ export default function ProductManagementEditor({ editor }: { editor: ProductMan
                         <div className="flex items-center gap-3">
                           {prod.image ? (
                             <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 shrink-0 shadow-2xs">
-                              <img src={prod.image} alt={prod.name} className="w-full h-full object-cover" />
+                              <Image
+                                src={prod.image}
+                                alt={prod.name}
+                                fill
+                                unoptimized
+                                sizes="48px"
+                                className="object-cover"
+                              />
                             </div>
                           ) : (
                             <div className="w-12 h-12 rounded-xl bg-orange-100 dark:bg-orange-950/60 border border-orange-200/80 dark:border-orange-800/60 flex items-center justify-center text-accent dark:text-orange-400 shrink-0 shadow-2xs">

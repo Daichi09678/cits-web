@@ -34,7 +34,8 @@ export async function POST(req: Request) {
         size: file.size,
       },
     });
-  } catch (e: any) {
-    return NextResponse.json({ success: false, message: e.message }, { status: 500 });
+  } catch (e: unknown) {
+    const message = e instanceof Error ? e.message : "Terjadi kesalahan pada server.";
+    return NextResponse.json({ success: false, message }, { status: 500 });
   }
 }

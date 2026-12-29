@@ -3,17 +3,7 @@ import { adminAccent } from "@/components/pages/admin/accentStyles";
 
 import Link from "next/link";
 import { useState } from "react";
-import {
-  Package,
-  Mail,
-  Building2,
-  Plus,
-  ArrowRight,
-  CheckCircle2,
-  Clock,
-  Sparkles,
-  TrendingUp,
-} from "lucide-react";
+import { Package, Mail, Building2, Plus, ArrowRight, Sparkles } from "lucide-react";
 import AdminTopbar from "@/components/pages/admin/AdminTopbar";
 import MetricCard from "@/components/admin/MetricCard";
 import { useCitsStore } from "@/stores/citsStore";
@@ -94,7 +84,9 @@ export default function AdminDashboardPage() {
         </div>
 
         {/* Hero Quick Action Banner */}
-        <div className={`p-6 md:p-8 rounded-3xl ${adminAccent} shadow-xl shadow-orange-600/15 flex flex-col md:flex-row items-start md:items-center justify-between gap-6`}>
+        <div
+          className={`p-6 md:p-8 rounded-3xl ${adminAccent} shadow-xl shadow-orange-600/15 flex flex-col md:flex-row items-start md:items-center justify-between gap-6`}
+        >
           <div className="space-y-1.5 max-w-xl">
             <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-xs text-[11px] font-bold">
               <Sparkles className="w-3.5 h-3.5" />
@@ -207,7 +199,7 @@ export default function AdminDashboardPage() {
 
               <div className="space-y-3">
                 {messages.length === 0 ? (
-                <p className="text-xs text-slate-500 text-center py-6">Belum ada pesan masuk.</p>
+                  <p className="text-xs text-slate-500 text-center py-6">Belum ada pesan masuk.</p>
                 ) : (
                   messages.slice(0, 4).map((msg) => (
                     <div

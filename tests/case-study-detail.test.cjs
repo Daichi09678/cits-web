@@ -7,7 +7,8 @@ const { load } = require("./helpers/load.cjs");
 const initial = load("data/initialData.ts", {});
 const facts = load("data/caseStudyFacts.ts", {});
 
-const wrap = ({ children, animate, transition, whileHover, ...props }) => React.createElement("div", props, children);
+const wrap = ({ children, animate: _animate, transition: _transition, whileHover: _whileHover, ...props }) =>
+  React.createElement("div", props, children);
 const link = ({ href, children, ...props }) => React.createElement("a", { href, ...props }, children);
 
 test("setiap fakta studi kasus terhubung ke proyek portofolio yang ada", () => {
@@ -80,7 +81,7 @@ test("kartu klien pada mockup beranda menautkan langsung ke halaman detail studi
 
 test("direct study URLs stop displaying a project when the admin unpublishes or deletes it", () => {
   let studies = [{ ...initial.initialCaseStudies[0], title: "Proyek tersimpan untuk audit" }];
-  const Detail = load("components/portfolio/CaseStudyDetail.tsx", {
+  const Detail = load("components/pages/portfolio/CaseStudyDetail.tsx", {
     react: React,
     "react/jsx-runtime": require("react/jsx-runtime"),
     "next/link": { default: link },
@@ -88,7 +89,7 @@ test("direct study URLs stop displaying a project when the admin unpublishes or 
     "@/components/animations/ScrollReveal": { default: wrap },
     "@/data/caseStudyFacts": facts,
     "@/lib/consultation": { consultationHref: () => "/contact" },
-    "@/components/portfolio/CaseStudySummary": load("components/portfolio/CaseStudySummary.tsx", {
+    "@/components/pages/portfolio/CaseStudySummary": load("components/pages/portfolio/CaseStudySummary.tsx", {
       "react/jsx-runtime": require("react/jsx-runtime"),
     }),
   }).default;

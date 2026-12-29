@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import accentStyles from "@/components/pages/public/PublicAccent.module.css";
 import Link from "next/link";
@@ -12,8 +12,10 @@ import GridPattern from "@/components/ui/GridPattern";
 import ClientLogoList from "@/components/pages/home/ClientLogoList";
 import { useCitsStore } from "@/stores/citsStore";
 import { initialAboutData, initialLandingPageData, defaultSectionVisibility } from "@/data/initialData";
-import FeaturedCatalog from "@/components/ui/FeaturedCatalog";
+import HomeServicesShowcase from "@/components/pages/home/HomeServicesShowcase";
+import HomeProductsShowcase from "@/components/pages/home/HomeProductsShowcase";
 import AboutHomeHighlights from "@/components/ui/AboutHomeHighlights";
+import ManagedTeamSection from "@/components/ui/ManagedTeamSection";
 import { useCompanyContent } from "@/components/pages/public/CompanyBrand";
 import { buttonStyles } from "@/components/ui/Button";
 
@@ -174,7 +176,9 @@ export default function Home() {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 text-center">
               {activeHighlights.map((item) => (
                 <div key={item.label} className="p-3">
-                  <p className={`text-3xl sm:text-4xl md:text-5xl font-black tracking-tight break-words ${accentStyles.accent}`}>
+                  <p
+                    className={`text-3xl sm:text-4xl md:text-5xl font-black tracking-tight break-words ${accentStyles.accent}`}
+                  >
                     {item.value}
                   </p>
                   <p className="mt-2 text-xs sm:text-sm font-semibold text-gray-700 dark:text-white">{item.label}</p>
@@ -185,11 +189,11 @@ export default function Home() {
         </section>
       )}
 
-      {/* Interactive featured services and products */}
+      {/* Featured services showcase (up to 3 items with full descriptions) */}
       {visibility.services !== false && featuredServices.length > 0 && (
-        <FeaturedCatalog
+        <HomeServicesShowcase
           services={featuredServices}
-          products={[]}
+          limit={3}
           bottomCtaText={servicesIntro.bottomCtaText}
           bottomCtaLink={servicesIntro.bottomCtaLink}
           title={servicesIntro.title}
@@ -197,12 +201,12 @@ export default function Home() {
         />
       )}
 
-      {/* Featured products: same interactive catalog format as services */}
+      {/* Featured products showcase (up to 3 items with full descriptions) */}
       {visibility.products !== false && featuredProducts.length > 0 && (
-        <FeaturedCatalog
+        <HomeProductsShowcase
           anchorId="temukan-produk"
-          services={[]}
           products={featuredProducts}
+          limit={3}
           title={(productsIntro.title ?? "Produk Unggulan CITS").split(/(CITS)/g).map((part, index) =>
             part === "CITS" ? (
               <span key={index} className={accentStyles.text}>
@@ -221,14 +225,21 @@ export default function Home() {
         />
       )}
       <AboutHomeHighlights content={companyContent} aboutData={aboutData} />
+      <ManagedTeamSection limit={4} />
 
       {/* Client logos */}
       {visibility.clients !== false && clientLogos.length > 0 && (
-        <section aria-labelledby="client-logos-heading" className="py-16 bg-white dark:bg-[#1A1A2E] border-t border-gray-100 dark:border-white/10 relative overflow-hidden transition-colors">
+        <section
+          aria-labelledby="client-logos-heading"
+          className="py-16 bg-white dark:bg-[#1A1A2E] border-t border-gray-100 dark:border-white/10 relative overflow-hidden transition-colors"
+        >
           <GridPattern className="opacity-40" />
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <ScrollReveal>
-              <h2 id="client-logos-heading" className="text-center text-xs md:text-sm text-gray-700 dark:text-white/90 uppercase tracking-widest mb-8 font-semibold">
+              <h2
+                id="client-logos-heading"
+                className="text-center text-xs md:text-sm text-gray-700 dark:text-white/90 uppercase tracking-widest mb-8 font-semibold"
+              >
                 {clientsIntro?.title ?? "Dipercaya oleh Kementerian, BUMN, dan Lembaga Nasional"}
               </h2>
             </ScrollReveal>

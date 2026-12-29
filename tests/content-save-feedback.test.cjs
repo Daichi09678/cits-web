@@ -29,7 +29,7 @@ test("landing feedback waits for persistence, prevents duplicate saves and keeps
     dialog: { alert() {}, confirm: async () => true },
   };
   const create = load(
-    "components/pages/admin-landing/createLandingContentActions.ts",
+    "components/admin/landing/createLandingContentActions.ts",
     { "@/data/initialData": initial, "@/lib/focusContent": load("lib/focusContent.ts") },
     globals
   ).default;
@@ -55,7 +55,7 @@ test("landing reset preserves unsaved fields until the reset has succeeded", asy
   const draft = structuredClone(initial.initialLandingPageData);
   draft.hero.headlinePrefix = "Draf belum disimpan";
   const create = load(
-    "components/pages/admin-landing/createLandingContentActions.ts",
+    "components/admin/landing/createLandingContentActions.ts",
     { "@/data/initialData": initial, "@/lib/focusContent": load("lib/focusContent.ts") },
     globals
   ).default;
@@ -92,7 +92,7 @@ test("contact and FAQ settings share a save lock and report success only after s
   const updates = { saving: false, error: "", saved: false, faq: "" };
   let finish;
   let calls = 0;
-  const create = load("components/pages/admin-contact/createContactSettingsActions.ts", {}, globals).default;
+  const create = load("components/admin/contact/createContactSettingsActions.ts", {}, globals).default;
   const state = {
     canEdit: true,
     contactInfo: initial.initialContactInfo,

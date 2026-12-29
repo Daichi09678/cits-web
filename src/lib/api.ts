@@ -1,6 +1,15 @@
 import { assertPageAction } from "./actionAccessClient";
 import type { TeamMember, TeamMemberInput } from "./team";
-import type { ConsultationRequest, ServicePillar } from "@/types/schema";
+import type {
+  AboutData,
+  CaseStudyItem,
+  ClientPartner,
+  ConsultationRequest,
+  ContactInfo,
+  LandingPageData,
+  ProductItem,
+  ServicePillar,
+} from "@/types/schema";
 import type { HomeEditorPage, HomeSectionPatch } from "@/lib/homeSections";
 import type { PublicContentPage, PublicPageContent } from "@/lib/publicPageContent";
 
@@ -12,19 +21,27 @@ function getHeaders(token?: string): HeadersInit {
   };
   if (token) {
     headers["Authorization"] = `Bearer ${token}`;
-  } else if (typeof window !== "undefined") {
-    const savedToken = localStorage.getItem("cits_jwt_token");
-    if (savedToken) {
-      headers["Authorization"] = `Bearer ${savedToken}`;
-    }
   }
   return headers;
+}
+
+function hasStoredAdminSession(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return Boolean(localStorage.getItem("cits_admin_session"));
+  } catch {
+    return false;
+  }
 }
 
 async function fetchCatalog(path: string, adminQuery: string | null) {
   const url = `${API_URL}/${path}`;
   if (adminQuery) {
-    const response = await fetch(`${url}?${adminQuery}`, { headers: getHeaders(), cache: "no-store" });
+    const response = await fetch(`${url}?${adminQuery}`, {
+      headers: getHeaders(),
+      credentials: "same-origin",
+      cache: "no-store",
+    });
     if (response.status !== 401 && response.status !== 403) return response;
   }
   return fetch(url, { cache: "no-store" });
@@ -74,14 +91,23 @@ export const citsApi = {
     const res = await fetch(`${API_URL}/auth/login`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
+      credentials: "same-origin",
       body: JSON.stringify({ email, password: pass }),
     });
     return res.json();
   },
 
+  async logout() {
+    await fetch(`${API_URL}/auth/logout`, {
+      method: "POST",
+      credentials: "same-origin",
+    });
+  },
+
   async getMe(token?: string) {
     const res = await fetch(`${API_URL}/auth/me`, {
       headers: getHeaders(token),
+      credentials: "same-origin",
       cache: "no-store",
     });
     return { ...(await res.json()), status: res.status };
@@ -95,7 +121,7 @@ export const citsApi = {
   },
 
   async getAllProducts() {
-    const res = await fetchCatalog("products", "Authorization" in getHeaders() ? "all=true" : null);
+    const res = await fetchCatalog("products", hasStoredAdminSession() ? "all=true" : null);
     if (!res.ok) throw new Error(`API getAllProducts failed: ${res.status}`);
     const json = await res.json();
     if (!json?.success || !Array.isArray(json.data)) throw new Error("Invalid products response");
@@ -108,7 +134,7 @@ export const citsApi = {
     return json.data || null;
   },
 
-  async createProduct(data: any) {
+  async createProduct(data: Partial<ProductItem>) {
     const res = await fetch(`${API_URL}/products`, {
       method: "POST",
       headers: getHeaders(),
@@ -117,7 +143,7 @@ export const citsApi = {
     return res.json();
   },
 
-  async updateProduct(id: string, data: any) {
+  async updateProduct(id: string, data: Partial<ProductItem>) {
     const res = await fetch(`${API_URL}/products/${id}`, {
       method: "PUT",
       headers: getHeaders(),
@@ -213,7 +239,7 @@ export const citsApi = {
     return json.data;
   },
 
-  async updateAboutData(data: any) {
+  async updateAboutData(data: AboutData) {
     const res = await fetch(`${API_URL}/about`, {
       method: "PUT",
       headers: getHeaders(),
@@ -233,7 +259,7 @@ export const citsApi = {
     return json.data;
   },
 
-  async updateContactInfo(data: any) {
+  async updateContactInfo(data: ContactInfo) {
     const res = await fetch(`${API_URL}/contact`, {
       method: "PUT",
       headers: getHeaders(),
@@ -254,7 +280,7 @@ export const citsApi = {
     return json.data;
   },
 
-  async createClient(data: any) {
+  async createClient(data: Partial<ClientPartner>) {
     const res = await fetch(`${API_URL}/clients`, {
       method: "POST",
       headers: getHeaders(),
@@ -263,7 +289,7 @@ export const citsApi = {
     return res.json();
   },
 
-  async updateClient(id: string, data: any) {
+  async updateClient(id: string, data: Partial<ClientPartner>) {
     const res = await fetch(`${API_URL}/clients/${id}`, {
       method: "PUT",
       headers: getHeaders(),
@@ -321,7 +347,7 @@ export const citsApi = {
     return json.data || null;
   },
 
-  async updateLandingData(data: any) {
+  async updateLandingData(data: LandingPageData) {
     const res = await fetch(`${API_URL}/landing`, {
       method: "PUT",
       headers: getHeaders(),
@@ -360,7 +386,7 @@ export const citsApi = {
     return json.data;
   },
 
-  async updatePortfolio(data: any) {
+  async updatePortfolio(data: CaseStudyItem[]) {
     const res = await fetch(`${API_URL}/portfolio`, {
       method: "PUT",
       headers: getHeaders(),

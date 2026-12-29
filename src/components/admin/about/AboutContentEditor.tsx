@@ -4,7 +4,7 @@ import { adminAction } from "@/components/pages/admin/accentStyles";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, GripVertical, Info, LoaderCircle, RefreshCw, Save } from "lucide-react";
+import { CheckCircle2, GripVertical, Info, LoaderCircle, RefreshCw, Save, Users } from "lucide-react";
 import { Inter } from "next/font/google";
 import { useAdminAuth } from "@/lib/auth";
 import { citsApi } from "@/lib/api";
@@ -248,7 +248,7 @@ export default function AboutContentEditor({
                 aria-hidden="true"
                 className="flex size-8 shrink-0 items-center justify-center rounded text-slate-400 dark:text-slate-500"
               >
-                <GripVertical className="size-4" />
+                <Users className="size-4" />
               </span>
               <span className="min-w-0 flex-1 px-1.5">Anggota Tim</span>
             </Link>

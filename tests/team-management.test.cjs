@@ -355,3 +355,38 @@ test("example endpoint requires create permission, labels dummy members and pres
   for (const member of examples) assert.equal(team.parseTeamMember(member).value.isDemo, true);
   assert.equal(team.parseTeamMember({ ...examples[0], isDemo: false }).value.isDemo, false);
 });
+
+test("single team member endpoint enforces view permission and handles found, missing, and database failures", async () => {
+  const auth = createTestAuth();
+  const viewer = auth.issueAdminToken({
+    sub: "viewer",
+    name: "Viewer",
+    email: "viewer@example.test",
+    role: "internal",
+    permissions: { team: ["view"] },
+  });
+  const denied = auth.issueAdminToken({
+    sub: "denied",
+    name: "Denied",
+    email: "denied@example.test",
+    role: "internal",
+    permissions: { about: ["view"] },
+  });
+  const handler = routes({ list: async () => [{ ...input, id: "member-1", name: "Rina" }] }, auth);
+  assert.equal((await handler.item.GET(request("GET"), context)).status, 401);
+  assert.equal((await handler.item.GET(request("GET", denied), context)).status, 403);
+  const found = await handler.item.GET(request("GET", viewer), context);
+  assert.equal(found.status, 200);
+  assert.equal((await found.json()).data.name, "Rina");
+  const missing = await handler.item.GET(request("GET", viewer), { params: Promise.resolve({ id: "missing" }) });
+  assert.equal(missing.status, 404);
+  const broken = routes(
+    {
+      list: async () => {
+        throw Error("offline");
+      },
+    },
+    auth
+  );
+  assert.equal((await broken.item.GET(request("GET", viewer), context)).status, 503);
+});

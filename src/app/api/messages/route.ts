@@ -26,8 +26,9 @@ export async function GET(req: Request) {
 
     const list = await DbRepo.getMessages();
     return NextResponse.json({ success: true, retentionDays, data: list });
-  } catch (e: any) {
-    return NextResponse.json({ success: false, message: e.message }, { status: 500 });
+  } catch (e: unknown) {
+    const message = e instanceof Error ? e.message : "Terjadi kesalahan pada server.";
+    return NextResponse.json({ success: false, message }, { status: 500 });
   }
 }
 
@@ -154,8 +155,9 @@ export async function POST(req: Request) {
       },
       { status: 201 }
     );
-  } catch (e: any) {
-    return NextResponse.json({ success: false, message: e.message }, { status: 500 });
+  } catch (e: unknown) {
+    const message = e instanceof Error ? e.message : "Terjadi kesalahan pada server.";
+    return NextResponse.json({ success: false, message }, { status: 500 });
   }
 }
 
@@ -179,7 +181,8 @@ export async function DELETE(req: Request) {
       message: `${ids.length} pesan berhasil dihapus.`,
       deletedCount: ids.length,
     });
-  } catch (e: any) {
-    return NextResponse.json({ success: false, message: e.message }, { status: 500 });
+  } catch (e: unknown) {
+    const message = e instanceof Error ? e.message : "Terjadi kesalahan pada server.";
+    return NextResponse.json({ success: false, message }, { status: 500 });
   }
 }

@@ -6,7 +6,7 @@ const path = require("node:path");
 function load(relative, overrides = {}, globals = {}, graph = { modules: new Map(), views: new Set() }) {
   const filename = path.resolve(__dirname, "../../src", relative);
   if (graph.modules.has(filename)) return graph.modules.get(filename);
-  const pageModule = /components[\\/]pages[\\/]admin-(landing|contact|portfolio|products|services|clients)[\\/]/;
+  const pageModule = /components[\\/]admin[\\/](landing|contact|portfolio|products|services|clients)[\\/]/;
   const primitive = /components[\\/]ui[\\/](Button|Input|Select|FieldLabel|FormFeedback)\.tsx$/;
   const source = fs.readFileSync(filename, "utf8");
   const code = ts.transpileModule(source, {

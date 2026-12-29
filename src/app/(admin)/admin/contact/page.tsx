@@ -1,7 +1,7 @@
 "use client";
 
-import ContactEditor from "@/components/pages/admin-contact/ContactEditor";
-import useContactEditor from "@/components/pages/admin-contact/useContactEditor";
+import ContactEditor from "@/components/admin/contact/ContactEditor";
+import useContactEditor from "@/components/admin/contact/useContactEditor";
 
 export default function AdminContactPage() {
   const editor = useContactEditor();

@@ -267,12 +267,22 @@ test("the original Superadmin can log in and recover the separate admin account"
   const restored = await route.POST(request({ email: email.toUpperCase(), password }));
   assert.equal(restored.status, 200);
   const login = await restored.json();
+  assert.equal(login.token, undefined);
   assert.equal(login.user.email, email);
   assert.equal(login.user.id, "admin-1");
   assert.equal(login.user.role, "Super Admin");
-  assert.equal(auth.requireSuperadmin(request({}, login.token)), null);
+  const setCookie = restored.headers.get("set-cookie") || "";
+  assert.match(setCookie, /HttpOnly/i);
+  const cookiePair = setCookie.split(";")[0];
+  assert.equal(
+    auth.requireSuperadmin(new Request("http://localhost/api/test", { headers: { cookie: cookiePair } })),
+    null
+  );
   const staff = await route.POST(request({ email: internalEmail, password }));
-  assert.equal((await staff.json()).user.role, "Admin Internal");
+  assert.equal(staff.status, 200);
+  const staffLogin = await staff.json();
+  assert.equal(staffLogin.token, undefined);
+  assert.equal(staffLogin.user.role, "Admin Internal");
 
   const deliveries = [];
   const recovery = load("lib/passwordReset.ts", {

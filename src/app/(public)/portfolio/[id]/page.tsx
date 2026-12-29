@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
-import CaseStudyDetail from "@/components/portfolio/CaseStudyDetail";
+import CaseStudyDetail from "@/components/pages/portfolio/CaseStudyDetail";
 import { publicMetadata } from "@/config/publicMetadata";
 import { DbRepo } from "@/lib/db";
 

@@ -149,7 +149,7 @@ test("cached content is invalidated when the signed-in session changes", async (
   const state = app();
   state.finish();
   await state.syncContentFromBackend();
-  state.storage.set("cits_jwt_token", "another-session");
+  state.storage.set("cits_admin_session", JSON.stringify({ isLoggedIn: true, user: { id: "other" } }));
   await state.syncContentFromBackend();
   assert.ok(Object.values(state.calls).every((count) => count === 2));
 });

@@ -19,12 +19,49 @@ export interface AdminTokenPayload {
   exp: number;
 }
 
+export const ADMIN_AUTH_COOKIE = "cits_admin_token";
 const TOKEN_PREFIX = "cits_admin_jwt_";
 const TOKEN_TTL_MS = 8 * 60 * 60 * 1000;
+const TOKEN_TTL_SECONDS = Math.floor(TOKEN_TTL_MS / 1000);
 const SECRET = process.env.ADMIN_AUTH_SECRET || process.env.DATABASE_URL || "cits-local-dev-secret-change-me";
 
 function sign(data: string): string {
   return createHmac("sha256", SECRET).update(data).digest("base64url");
+}
+
+function readCookieToken(request: Request): string {
+  const cookieHeader = request.headers.get("cookie") || "";
+  if (!cookieHeader) return "";
+  for (const part of cookieHeader.split(";")) {
+    const idx = part.indexOf("=");
+    if (idx < 0) continue;
+    if (part.slice(0, idx).trim() === ADMIN_AUTH_COOKIE) {
+      return decodeURIComponent(part.slice(idx + 1).trim());
+    }
+  }
+  return "";
+}
+
+export function attachAdminCookie(response: NextResponse, token: string): NextResponse {
+  response.cookies.set(ADMIN_AUTH_COOKIE, token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    maxAge: TOKEN_TTL_SECONDS,
+  });
+  return response;
+}
+
+export function clearAdminCookie(response: NextResponse): NextResponse {
+  response.cookies.set(ADMIN_AUTH_COOKIE, "", {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    maxAge: 0,
+  });
+  return response;
 }
 
 export function issueAdminToken(input: Omit<AdminTokenPayload, "exp">): string {
@@ -35,9 +72,9 @@ export function issueAdminToken(input: Omit<AdminTokenPayload, "exp">): string {
 
 export function verifyAdminToken(request: Request): AdminTokenPayload | null {
   const authorization = request.headers.get("authorization") || "";
-  if (!authorization.startsWith("Bearer ")) return null;
-
-  const token = authorization.slice("Bearer ".length).trim();
+  const token = authorization.startsWith("Bearer ")
+    ? authorization.slice("Bearer ".length).trim()
+    : readCookieToken(request);
   if (!token.startsWith(TOKEN_PREFIX)) return null;
 
   const raw = token.slice(TOKEN_PREFIX.length);

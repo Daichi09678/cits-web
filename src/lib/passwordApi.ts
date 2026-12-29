@@ -1,19 +1,9 @@
-function getToken(): string | null {
-  if (typeof window === "undefined") return null;
-  try {
-    return window.localStorage.getItem("cits_jwt_token");
-  } catch {
-    return null;
-  }
-}
-
 async function request<T>(url: string, init: RequestInit): Promise<T> {
-  const token = getToken();
   const response = await fetch(url, {
     ...init,
+    credentials: "same-origin",
     headers: {
       "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(init.headers || {}),
     },
   });

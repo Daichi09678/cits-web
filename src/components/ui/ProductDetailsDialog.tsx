@@ -67,7 +67,9 @@ export default function ProductDetailsDialog({
           <div className="grid md:grid-cols-2 items-start gap-5 sm:gap-6">
             <ProductPhoto image={product.image} name={product.name} className="h-40 sm:h-52 md:h-60 rounded-xl" />
             <div className="min-w-0">
-              <span className={`inline-block max-w-full rounded-lg border border-orange-200 bg-orange-50 px-2.5 py-1 text-xs font-semibold dark:border-orange-800/60 dark:bg-orange-950/40 ${accentText}`}>
+              <span
+                className={`inline-block max-w-full rounded-lg border border-orange-200 bg-orange-50 px-2.5 py-1 text-xs font-semibold dark:border-orange-800/60 dark:bg-orange-950/40 ${accentText}`}
+              >
                 {product.category}
               </span>
               <h2
@@ -181,10 +183,7 @@ export default function ProductDetailsDialog({
                   key={question}
                   className="flex items-start gap-2 text-sm leading-relaxed text-slate-700 dark:text-slate-200"
                 >
-                  <CheckCircle2
-                    className={`mt-0.5 h-4 w-4 shrink-0 ${accentIcon}`}
-                    aria-hidden="true"
-                  />
+                  <CheckCircle2 className={`mt-0.5 h-4 w-4 shrink-0 ${accentIcon}`} aria-hidden="true" />
                   <span>{question}</span>
                 </li>
               ))}

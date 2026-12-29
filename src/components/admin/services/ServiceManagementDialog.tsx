@@ -9,7 +9,7 @@ import AdminDialogSurface from "@/components/pages/admin/AdminDialogSurface";
 import { X, ChevronDown } from "lucide-react";
 import { getPillarIcon, PILLAR_ICON_OPTIONS } from "@/lib/serviceIcons";
 import ChipField from "@/components/admin/ChipField";
-import ServiceCaseStudyPicker from "@/components/pages/admin-services/ServiceCaseStudyPicker";
+import ServiceCaseStudyPicker from "@/components/admin/services/ServiceCaseStudyPicker";
 import { SERVICE_FEATURE_PRESETS, newlineToList, listToNewline, csvToList, listToCsv } from "./constants";
 import type { ServiceManagementEditorState } from "./useServiceManagementEditor";
 import ServiceManagementIconPicker from "./ServiceManagementIconPicker";

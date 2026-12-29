@@ -27,25 +27,14 @@ export interface LegacyInternalAccount {
 
 const BASE = "/api/admin/internal-accounts";
 
-function getToken(): string | null {
-  if (typeof window === "undefined") return null;
-  try {
-    return window.localStorage.getItem("cits_jwt_token");
-  } catch {
-    return null;
-  }
-}
-
 function headers(): HeadersInit {
-  const token = getToken();
   return {
     "Content-Type": "application/json",
-    ...(token ? { Authorization: `Bearer ${token}` } : {}),
   };
 }
 
 async function request<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, { ...init, headers: headers(), cache: "no-store" });
+  const response = await fetch(url, { ...init, headers: headers(), credentials: "same-origin", cache: "no-store" });
   const payload = (await response.json().catch(() => ({}))) as {
     success?: boolean;
     message?: string;

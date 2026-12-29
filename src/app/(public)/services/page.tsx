@@ -418,13 +418,13 @@ export default function ServicesPage() {
                       {/* Service SLA Chip */}
                       {service.slaNote && (
                         <div className="p-3.5 rounded-xl bg-orange-50/80 dark:bg-orange-500/10 border border-orange-200/80 dark:border-orange-500/30 flex items-center gap-3">
-                          <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 shadow-sm shadow-orange-600/20 ${accentStyles.fill}`}>
+                          <div
+                            className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 shadow-sm shadow-orange-600/20 ${accentStyles.fill}`}
+                          >
                             <ShieldCheck className="w-4 h-4 text-white" aria-hidden="true" />
                           </div>
                           <div className="min-w-0">
-                            <span className={`block text-xs font-bold ${accentStyles.text}`}>
-                              {service.slaNote}
-                            </span>
+                            <span className={`block text-xs font-bold ${accentStyles.text}`}>{service.slaNote}</span>
                           </div>
                         </div>
                       )}
@@ -474,7 +474,9 @@ export default function ServicesPage() {
                     <article className="p-6 h-full flex flex-col justify-between">
                       <div className="w-full">
                         <div className="flex items-center justify-between mb-4">
-                          <span className={`w-12 h-12 rounded-xl font-extrabold text-lg flex items-center justify-center shadow-md shadow-orange-600/25 shrink-0 ${accentStyles.fill}`}>
+                          <span
+                            className={`w-12 h-12 rounded-xl font-extrabold text-lg flex items-center justify-center shadow-md shadow-orange-600/25 shrink-0 ${accentStyles.fill}`}
+                          >
                             {p.step}
                           </span>
                         </div>
@@ -485,7 +487,9 @@ export default function ServicesPage() {
                         </h3>
 
                         {/* Subtitle Slot (Normalized height) */}
-                        <span className={`inline-block text-xs font-semibold mt-1 mb-2 min-h-[20px] ${accentStyles.text}`}>
+                        <span
+                          className={`inline-block text-xs font-semibold mt-1 mb-2 min-h-[20px] ${accentStyles.text}`}
+                        >
                           {p.subtitle}
                         </span>
 
@@ -541,7 +545,9 @@ export default function ServicesPage() {
                 <ScrollReveal key={item.title} delay={idx * 0.08} className="h-full">
                   <div className="p-6 rounded-2xl bg-slate-50 dark:bg-[#16162c] border border-slate-200 dark:border-white/10 hover:border-orange-500/40 transition-all shadow-xs h-full flex flex-col justify-between">
                     <div>
-                      <div className={`w-12 h-12 rounded-xl flex items-center justify-center mb-4 shadow-md shadow-orange-600/25 shrink-0 ${accentStyles.fill}`}>
+                      <div
+                        className={`w-12 h-12 rounded-xl flex items-center justify-center mb-4 shadow-md shadow-orange-600/25 shrink-0 ${accentStyles.fill}`}
+                      >
                         <Icon className="w-6 h-6 text-white" aria-hidden="true" />
                       </div>
                       <h3 className="font-bold text-slate-900 dark:text-white text-base min-h-[44px] flex items-center">
@@ -597,7 +603,9 @@ export default function ServicesPage() {
                       <div>
                         {/* Header badge & icon */}
                         <div className="flex items-center justify-between mb-4">
-                          <div className={`w-12 h-12 rounded-xl flex items-center justify-center shadow-md shadow-orange-600/25 shrink-0 ${accentStyles.fill}`}>
+                          <div
+                            className={`w-12 h-12 rounded-xl flex items-center justify-center shadow-md shadow-orange-600/25 shrink-0 ${accentStyles.fill}`}
+                          >
                             <IconModel className="w-6 h-6 text-white" aria-hidden="true" />
                           </div>
                         </div>
@@ -666,7 +674,7 @@ export default function ServicesPage() {
       >
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <ScrollReveal>
-            <div className="p-8 md:p-14 rounded-3xl bg-gradient-to-br from-white via-orange-50/40 to-white dark:from-[#181830] dark:via-[#1F1712] dark:to-[#181830] border border-orange-200/80 dark:border-orange-900/40 shadow-xl">
+            <div className="rounded-3xl border border-slate-200/90 bg-slate-50/70 p-8 shadow-sm md:p-14 dark:border-white/10 dark:bg-[#16162c]">
               <h2
                 id="services-cta-heading"
                 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-snug"

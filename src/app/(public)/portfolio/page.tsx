@@ -36,8 +36,7 @@ export type { CaseStudyItem };
 const categoryColors: Record<string, string> = {
   "Kementerian & Lembaga Pusat":
     "bg-red-100 dark:bg-red-950/60 text-red-900 dark:text-red-300 border border-red-200/80 dark:border-red-800/60",
-  "BUMN & Energi Strategis":
-    `border ${accentStyles.soft}`,
+  "BUMN & Energi Strategis": `border ${accentStyles.soft}`,
   "Transportasi & Maritim":
     "bg-blue-100 dark:bg-blue-950/60 text-blue-900 dark:text-blue-300 border border-blue-200/80 dark:border-blue-800/60",
   "Satu Data & Geospasial":
@@ -99,7 +98,9 @@ export default function PortfolioPage() {
           <ScrollReveal delay={0.25}>
             <div className="mt-10 max-w-4xl mx-auto p-4 sm:p-5 rounded-2xl bg-white/90 dark:bg-[#16162c]/90 border border-orange-200/80 dark:border-orange-900/40 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4 text-left">
               <div className="flex items-start gap-3">
-                <div className={`w-9 h-9 rounded-xl bg-orange-100 dark:bg-orange-950/60 border border-orange-200/80 dark:border-orange-800/60 flex items-center justify-center shrink-0 mt-0.5 ${accentStyles.accent}`}>
+                <div
+                  className={`w-9 h-9 rounded-xl bg-orange-100 dark:bg-orange-950/60 border border-orange-200/80 dark:border-orange-800/60 flex items-center justify-center shrink-0 mt-0.5 ${accentStyles.accent}`}
+                >
                   <Compass className="w-4 h-4" />
                 </div>
                 <div>
@@ -547,9 +548,7 @@ export default function PortfolioPage() {
                           {project.challenge}
                         </p>
                         <p className="mt-1 text-[11px] text-gray-800 dark:text-white/90 line-clamp-2">
-                          <strong className={accentStyles.text}>
-                            {content.texts["case_studies_list_text_19"]}
-                          </strong>{" "}
+                          <strong className={accentStyles.text}>{content.texts["case_studies_list_text_19"]}</strong>{" "}
                           {project.solution}
                         </p>
                       </td>
@@ -657,7 +656,7 @@ export default function PortfolioPage() {
       >
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <ScrollReveal>
-            <div className="p-8 md:p-14 rounded-3xl bg-gradient-to-br from-slate-50 via-orange-50/30 to-slate-50 dark:from-[#151528] dark:via-[#1E1710] dark:to-[#151528] border border-orange-200/60 dark:border-orange-900/30 shadow-lg">
+            <div className="rounded-3xl border border-slate-200/90 bg-white p-8 shadow-sm md:p-14 dark:border-white/10 dark:bg-[#181830]">
               <h2
                 id="portfolio-cta-heading"
                 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-dark dark:text-white tracking-tight"
@@ -739,9 +738,7 @@ export default function PortfolioPage() {
                 </div>
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className={`text-xs font-bold ${accentStyles.text}`}>
-                      {activeModalStudy.client}
-                    </span>
+                    <span className={`text-xs font-bold ${accentStyles.text}`}>{activeModalStudy.client}</span>
                     <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 dark:bg-white/10 text-gray-700 dark:text-white/80 border border-gray-200 dark:border-white/10">
                       {activeModalStudy.period}
                     </span>

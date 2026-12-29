@@ -203,7 +203,9 @@ export default function ClientManagementDialog({ editor }: { editor: ClientManag
                             className="max-h-full max-w-full object-contain"
                           />
                           {isSelected && (
-                            <span className={`absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full ${adminAccent} flex items-center justify-center text-[9px]`}>
+                            <span
+                              className={`absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full ${adminAccent} flex items-center justify-center text-[9px]`}
+                            >
                               ✓
                             </span>
                           )}

@@ -549,7 +549,7 @@ let contentSession: { key: string; reads: Map<ContentResource, ContentRead>; not
 
 function contentSessionKey(): string {
   try {
-    return localStorage.getItem("cits_jwt_token") || "public";
+    return localStorage.getItem(siteConfig.admin?.sessionKey || "cits_admin_session") || "public";
   } catch {
     return "public";
   }

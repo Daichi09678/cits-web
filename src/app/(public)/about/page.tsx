@@ -215,7 +215,9 @@ export default function AboutPage() {
           <div className="grid lg:grid-cols-12 gap-8 items-stretch">
             {/* Visi Card (Span 5 - Symmetrical Height) */}
             <ScrollReveal className="lg:col-span-5 h-full">
-              <div className={`h-full relative p-8 md:p-10 rounded-2xl shadow-xl shadow-orange-600/15 overflow-hidden flex flex-col justify-between ${accentStyles.fill}`}>
+              <div
+                className={`h-full relative p-8 md:p-10 rounded-2xl shadow-xl shadow-orange-600/15 overflow-hidden flex flex-col justify-between ${accentStyles.fill}`}
+              >
                 <div className="relative z-10">
                   <div className="w-14 h-14 rounded-2xl bg-white/15 backdrop-blur-md border border-white/20 flex items-center justify-center mb-6 shadow-md">
                     <Target className="w-7 h-7" aria-hidden="true" />
@@ -259,7 +261,9 @@ export default function AboutPage() {
                 <div className="p-8 md:p-10 flex flex-col justify-between h-full">
                   <div>
                     <div className="flex items-center justify-between mb-6">
-                      <div className={`w-14 h-14 rounded-2xl flex items-center justify-center shadow-lg shadow-orange-600/20 ${accentStyles.fill}`}>
+                      <div
+                        className={`w-14 h-14 rounded-2xl flex items-center justify-center shadow-lg shadow-orange-600/20 ${accentStyles.fill}`}
+                      >
                         <Compass className="w-7 h-7 text-white" aria-hidden="true" />
                       </div>
                     </div>
@@ -281,7 +285,9 @@ export default function AboutPage() {
                             key={idx}
                             className="p-4 rounded-xl bg-slate-50 dark:bg-[#121222] border border-slate-200 dark:border-white/10 flex items-start gap-4"
                           >
-                            <div className={`w-8 h-8 rounded-lg bg-orange-100 dark:bg-orange-950/70 border border-orange-300 dark:border-orange-800/80 flex items-center justify-center font-extrabold text-sm shrink-0 mt-0.5 ${accentStyles.text}`}>
+                            <div
+                              className={`w-8 h-8 rounded-lg bg-orange-100 dark:bg-orange-950/70 border border-orange-300 dark:border-orange-800/80 flex items-center justify-center font-extrabold text-sm shrink-0 mt-0.5 ${accentStyles.text}`}
+                            >
                               {idx + 1}
                             </div>
                             <div>
@@ -339,7 +345,9 @@ export default function AboutPage() {
                     <div className="h-full p-6 flex flex-col justify-between text-center items-center">
                       <div className="w-full flex flex-col items-center">
                         {/* Letter Avatar */}
-                        <div className={`w-14 h-14 rounded-2xl flex items-center justify-center font-extrabold text-2xl mb-4 shadow-md shadow-orange-600/20 shrink-0 ${accentStyles.fill}`}>
+                        <div
+                          className={`w-14 h-14 rounded-2xl flex items-center justify-center font-extrabold text-2xl mb-4 shadow-md shadow-orange-600/20 shrink-0 ${accentStyles.fill}`}
+                        >
                           {v.letter}
                         </div>
 
@@ -425,13 +433,12 @@ export default function AboutPage() {
                         </div>
 
                         {/* Content Card (Left or Right on desktop, indented on mobile) */}
-                        <div className={`min-w-0 pl-11 ${isEven ? "min-[58rem]:pl-0 min-[58rem]:pr-2 lg:pr-4" : "min-[58rem]:col-start-2 min-[58rem]:pl-2 lg:pl-4"}`}>
+                        <div
+                          className={`min-w-0 pl-11 ${isEven ? "min-[58rem]:pl-0 min-[58rem]:pr-2 lg:pr-4" : "min-[58rem]:col-start-2 min-[58rem]:pl-2 lg:pl-4"}`}
+                        >
                           <article className="rounded-2xl border border-slate-200 bg-slate-50 p-5 text-left shadow-sm transition-all hover:border-orange-500/40 md:p-4 lg:p-6 dark:border-white/10 dark:bg-[#16162c]">
                             <div className="mb-2.5 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-xs leading-5 text-slate-600 dark:text-slate-300">
-                              <time
-                                dateTime={m.year}
-                                className={`text-sm font-bold leading-5 ${accentStyles.text}`}
-                              >
+                              <time dateTime={m.year} className={`text-sm font-bold leading-5 ${accentStyles.text}`}>
                                 {m.year}
                               </time>
                               {m.category && <span>{m.category}</span>}
@@ -501,12 +508,21 @@ export default function AboutPage() {
                       <div>
                         {/* Header Badge & Icon */}
                         <div className="flex items-center justify-between mb-4">
-                          <div className={`w-12 h-12 rounded-xl bg-orange-100 dark:bg-orange-950/70 border border-orange-300 dark:border-orange-800/80 flex items-center justify-center shadow-xs shrink-0 ${accentStyles.accent}`}>
-                          {validContentAddress(pillar.icon, true) ? (
-                            <Image src={pillar.icon} alt="" width={24} height={24} unoptimized className="size-6 object-contain" />
-                          ) : (
-                            <IconComp className="w-6 h-6" aria-hidden="true" />
-                          )}
+                          <div
+                            className={`w-12 h-12 rounded-xl bg-orange-100 dark:bg-orange-950/70 border border-orange-300 dark:border-orange-800/80 flex items-center justify-center shadow-xs shrink-0 ${accentStyles.accent}`}
+                          >
+                            {validContentAddress(pillar.icon, true) ? (
+                              <Image
+                                src={pillar.icon}
+                                alt=""
+                                width={24}
+                                height={24}
+                                unoptimized
+                                className="size-6 object-contain"
+                              />
+                            ) : (
+                              <IconComp className="w-6 h-6" aria-hidden="true" />
+                            )}
                           </div>
                         </div>
 
@@ -550,7 +566,7 @@ export default function AboutPage() {
       >
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <ScrollReveal>
-            <div className="rounded-3xl border border-orange-200/80 bg-white p-8 shadow-xl md:p-14 dark:border-orange-900/40 dark:bg-[#181830]">
+            <div className="rounded-3xl border border-slate-200/90 bg-white p-8 shadow-sm md:p-14 dark:border-white/10 dark:bg-[#181830]">
               <h2
                 id="about-cta-heading"
                 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-snug"

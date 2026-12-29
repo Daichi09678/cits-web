@@ -3,15 +3,11 @@ const assert = require("node:assert/strict");
 const { load } = require("./helpers/load.cjs");
 
 const sessionKey = "cits_admin_session";
-const tokenKey = "cits_jwt_token";
 const session = { isLoggedIn: true, user: { email: "admin@example.test", name: "Admin", role: "Super Admin" } };
 const settle = () => new Promise((resolve) => setImmediate(resolve));
 
 function browser() {
-  const values = new Map([
-    [sessionKey, JSON.stringify(session)],
-    [tokenKey, "token-a"],
-  ]);
+  const values = new Map([[sessionKey, JSON.stringify(session)]]);
   const window = new EventTarget();
   const document = new EventTarget();
   document.visibilityState = "visible";
@@ -99,7 +95,7 @@ function sync(globals, AdminAuth, getMe) {
   return effects[0]();
 }
 
-test("missing token, logged-out flag, and malformed cached sessions are not authenticated", () => {
+test("missing session, logged-out flag, and malformed cached sessions are not authenticated", () => {
   const globals = browser();
   const { AdminAuth } = auth(globals);
   assert.equal(AdminAuth.isAuthenticated(), true);
@@ -113,8 +109,7 @@ test("missing token, logged-out flag, and malformed cached sessions are not auth
     globals.localStorage.setItem(sessionKey, value);
     assert.equal(AdminAuth.getSession(), null, value);
   }
-  globals.localStorage.setItem(sessionKey, JSON.stringify(session));
-  globals.localStorage.removeItem(tokenKey);
+  globals.localStorage.removeItem(sessionKey);
   assert.equal(AdminAuth.isAuthenticated(), false);
 });
 
@@ -124,23 +119,22 @@ test("auth hooks notice logout on focus, visibility, history restore, and cross-
     const hooks = auth(globals);
     hooks.render();
     assert.equal(hooks.render().isAuthenticated, true);
-    globals.localStorage.removeItem(tokenKey);
+    globals.localStorage.removeItem(sessionKey);
     const event = new Event(eventName);
-    event.key = tokenKey;
+    event.key = sessionKey;
     (eventName === "visibilitychange" ? globals.document : globals.window).dispatchEvent(event);
     assert.equal(hooks.render().isAuthenticated, false, eventName);
     hooks.cleanup();
   }
 });
 
-test("returning to a superadmin tab revalidates its token and clears rejected credentials", async () => {
+test("returning to a superadmin tab revalidates its cookie session and clears rejected credentials", async () => {
   for (const status of [401, 403]) {
     const globals = browser();
     const hooks = auth(globals);
     hooks.render();
     let calls = 0;
-    const cleanup = sync(globals, hooks.AdminAuth, async (token) => {
-      assert.equal(token, "token-a");
+    const cleanup = sync(globals, hooks.AdminAuth, async () => {
       calls++;
       return calls === 1 ? { success: true, user: session.user } : { success: false, status };
     });
@@ -155,7 +149,6 @@ test("returning to a superadmin tab revalidates its token and clears rejected cr
     assert.equal(calls, 2);
     assert.equal(hooks.render().isAuthenticated, false);
     assert.equal(globals.localStorage.getItem(sessionKey), null);
-    assert.equal(globals.localStorage.getItem(tokenKey), null);
     cleanup();
     hooks.cleanup();
     assert.equal(globals.intervals.size, 0);
@@ -174,10 +167,11 @@ test("a stale server response cannot log out a newly signed-in account", async (
         complete = resolve;
       })
   );
-  globals.localStorage.setItem(tokenKey, "token-b");
+  const nextSession = JSON.stringify({ ...session, loginTime: "2026-12-21T00:00:00Z" });
+  globals.localStorage.setItem(sessionKey, nextSession);
   complete({ success: false, status: 401 });
   await settle();
-  assert.equal(globals.localStorage.getItem(tokenKey), "token-b");
+  assert.equal(globals.localStorage.getItem(sessionKey), nextSession);
   assert.equal(AdminAuth.isAuthenticated(), true);
   cleanup();
 });
@@ -281,29 +275,63 @@ test("permission changes during a request queue one fresh check without overlapp
   cleanup();
 });
 
-test("switching tokens queues verification of the new session and discards the old response", async () => {
+test("switching sessions queues verification of the new session and discards the old response", async () => {
   const globals = browser();
   const { AdminAuth } = auth(globals);
-  const tokens = [];
+  let calls = 0;
   let complete;
-  const cleanup = sync(globals, AdminAuth, (token) => {
-    tokens.push(token);
-    if (tokens.length === 1)
+  const cleanup = sync(globals, AdminAuth, () => {
+    calls++;
+    if (calls === 1)
       return new Promise((resolve) => {
         complete = resolve;
       });
     return Promise.resolve({ success: true, user: { ...session.user, name: "New account" } });
   });
-  globals.localStorage.setItem(tokenKey, "token-b");
+  const nextSession = JSON.stringify({ ...session, loginTime: "2026-12-21T01:00:00Z" });
+  globals.localStorage.setItem(sessionKey, nextSession);
   const changed = new Event("storage");
-  changed.key = tokenKey;
+  changed.key = sessionKey;
   globals.window.dispatchEvent(changed);
   complete({ success: false, status: 401 });
   await settle();
-  assert.deepEqual(tokens, ["token-a", "token-b"]);
+  assert.equal(calls, 2);
   assert.equal(AdminAuth.getSession().user.name, "New account");
-  assert.equal(globals.localStorage.getItem(tokenKey), "token-b");
   cleanup();
+});
+
+test("server auth accepts signed HttpOnly cookies and rejects tampered cookies", () => {
+  const { NextResponse } = require("next/server");
+  const config = load("config/siteConfig.ts");
+  const apiAuth = load(
+    "lib/apiAuth.ts",
+    {
+      "next/server": { NextResponse },
+      "@/config/siteConfig": config,
+      "./internalAccess": load("lib/internalAccess.ts"),
+      "./internalAccountsServer": { findInternalAccountById: async () => null },
+    },
+    { process: { env: { ADMIN_AUTH_SECRET: "cookie-test-secret" } }, Buffer }
+  );
+  const token = apiAuth.issueAdminToken({
+    sub: "admin-1",
+    email: config.siteConfig.admin.defaultEmail,
+    name: "Admin",
+    role: "superadmin",
+  });
+  const res = apiAuth.attachAdminCookie(NextResponse.json({ success: true }), token);
+  const setCookie = res.headers.get("set-cookie") || "";
+  assert.match(setCookie, /cits_admin_token=/);
+  assert.match(setCookie, /HttpOnly/i);
+  assert.match(setCookie, /SameSite=lax/i);
+  const reqWithCookie = new Request("http://localhost/api/auth/me", {
+    headers: { cookie: `other=1; ${apiAuth.ADMIN_AUTH_COOKIE}=${encodeURIComponent(token)}` },
+  });
+  assert.equal(apiAuth.verifyAdminToken(reqWithCookie)?.role, "superadmin");
+  const reqTampered = new Request("http://localhost/api/auth/me", {
+    headers: { cookie: `${apiAuth.ADMIN_AUTH_COOKIE}=${encodeURIComponent(token + "x")}` },
+  });
+  assert.equal(apiAuth.verifyAdminToken(reqTampered), null);
 });
 
 test("unmounting discards late responses and any queued permission refresh", async () => {

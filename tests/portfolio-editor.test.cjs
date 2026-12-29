@@ -5,7 +5,7 @@ const { renderToStaticMarkup } = require("react-dom/server");
 const { load } = require("./helpers/load.cjs");
 const contentLib = load("lib/publicPageContent.ts", { "@/data/publicPageContent": load("data/publicPageContent.ts") });
 const runtime = { "react/jsx-runtime": require("react/jsx-runtime"), "lucide-react": require("lucide-react") };
-const Fields = load("components/pages/admin-portfolio/PortfolioSectionFields.tsx", {
+const Fields = load("components/admin/portfolio/PortfolioSectionFields.tsx", {
   ...runtime,
   "@/lib/publicPageContent": contentLib,
 }).default;
@@ -26,7 +26,7 @@ function mount({ canEdit = true, fail = false, studyFail = false, studies = [] }
   const requests = [];
   const studyRequests = [];
   const editorModule = load(
-    "components/pages/admin-portfolio/PortfolioEditor.tsx",
+    "components/admin/portfolio/PortfolioEditor.tsx",
     {
       ...runtime,
       react: {

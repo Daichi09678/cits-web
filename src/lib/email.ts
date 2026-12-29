@@ -196,11 +196,12 @@ export async function sendContactNotificationEmail(
 
     console.log(`✅ Notifikasi email berhasil dikirim ke ${toEmail}`);
     return { sent: true };
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const smtpError = error as { code?: string; responseCode?: number; message?: string } | null;
     const reason =
-      error?.code === "EAUTH" || error?.responseCode === 535
+      smtpError?.code === "EAUTH" || smtpError?.responseCode === 535
         ? "Login SMTP ditolak Gmail (535). Periksa SMTP_USER dan gunakan Google App Password 16 karakter."
-        : error?.message || "Gagal mengirim notifikasi email.";
+        : smtpError?.message || "Gagal mengirim notifikasi email.";
     console.error("❌ Gagal mengirim notifikasi email:", reason);
     return { sent: false, reason };
   }

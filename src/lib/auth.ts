@@ -38,7 +38,7 @@ export const AdminAuth = {
     if (typeof window === "undefined") return null;
     try {
       const raw = localStorage.getItem(siteConfig.admin.sessionKey);
-      if (!raw || !localStorage.getItem("cits_jwt_token")) return null;
+      if (!raw) return null;
       const session = JSON.parse(raw);
       if (
         session?.isLoggedIn !== true ||
@@ -63,8 +63,9 @@ export const AdminAuth = {
     // Superadmin berhasil, karena endpoint migrasi butuh token Superadmin.
     try {
       const res = await citsApi.login(cleanInput, cleanPass);
-      if (res && res.success && res.token) {
-        localStorage.setItem("cits_jwt_token", res.token);
+      if (res && res.success) {
+        // Token autentikasi kini disimpan server di cookie HttpOnly; bersihkan token legacy di localStorage.
+        localStorage.removeItem("cits_jwt_token");
         const session: AdminSession = {
           isLoggedIn: true,
           user: res.user || defaultUser,
@@ -104,6 +105,7 @@ export const AdminAuth = {
     localStorage.removeItem(siteConfig.admin.sessionKey);
     localStorage.removeItem("cits_jwt_token");
     window.dispatchEvent(new Event("cits-auth-changed"));
+    void citsApi.logout?.().catch(() => {});
   },
 
   updateUser(user: Partial<AdminSession["user"]>): void {

@@ -57,11 +57,16 @@ export default function Navbar() {
       }}
       className={`sticky top-0 z-50 mx-auto shrink-0 overflow-hidden border bg-white/95 backdrop-blur-md dark:bg-[#1A1A2E]/95 motion-safe:transition-[width,translate,border-radius,box-shadow,border-color] motion-safe:duration-300 motion-safe:ease-out ${
         scrolled
-          ? "w-[calc(100%-1.5rem)] sm:w-[calc(100%-3rem)] xl:w-6xl motion-safe:translate-y-3 rounded-2xl border-gray-200/80 dark:border-white/15 shadow-lg shadow-black/10"
+          ? "w-[calc(100%-2rem)] sm:w-[calc(100%-3rem)] lg:w-[calc(100%-4rem)] xl:w-[76rem] motion-safe:translate-y-3 rounded-2xl border-slate-200/90 shadow-lg shadow-slate-900/10 dark:border-white/15 dark:shadow-black/30"
           : "w-full rounded-none border-transparent"
       }`}
     >
-      <nav aria-label="Navigasi utama" className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2 h-16">
+      <nav
+        aria-label="Navigasi utama"
+        className={`mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 motion-safe:transition-[padding] motion-safe:duration-300 ${
+          scrolled ? "px-4 sm:px-5 lg:px-6" : "px-4 sm:px-6 lg:px-8"
+        }`}
+      >
         <Link href="/" className="flex items-center gap-2 shrink-0" aria-label="Beranda CITS Indonesia">
           <CompanyLogo location="navbar" />
         </Link>

@@ -525,7 +525,9 @@ export default function AdminTopbar({ title, description }: AdminTopbarProps) {
             >
               <Bell className="w-4 h-4" />
               {unreadMessages.length > 0 && (
-                <span className={`w-2 h-2 rounded-full ${adminAccentFill} absolute top-1.5 right-1.5 ring-2 ring-white dark:ring-[#151528]`}></span>
+                <span
+                  className={`w-2 h-2 rounded-full ${adminAccentFill} absolute top-1.5 right-1.5 ring-2 ring-white dark:ring-[#151528]`}
+                ></span>
               )}
             </button>
 

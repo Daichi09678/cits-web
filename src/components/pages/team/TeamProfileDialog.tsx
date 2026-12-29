@@ -96,7 +96,7 @@ export default function TeamProfileDialog({ member, onClose }: { member: TeamMem
         aria-label="Tutup detail profil"
         className={styles.close}
       >
-        <X aria-hidden="true" size={24} strokeWidth={1.5} />
+        <X aria-hidden="true" size={20} strokeWidth={1.75} />
       </Button>
       <div role="region" aria-label="Isi profil anggota" tabIndex={0} className={styles.scrollArea}>
         <div className={styles.layout}>
@@ -124,13 +124,22 @@ export default function TeamProfileDialog({ member, onClose }: { member: TeamMem
               </h2>
               <p className={styles.position}>{member.position}</p>
             </header>
-            {description && (
+            {description ? (
               <section>
                 <h3 className={styles.sectionTitle}>Tentang</h3>
                 <p id={descriptionId} className={styles.description}>
                   {description}
                 </p>
               </section>
+            ) : (
+              <div className={styles.emptyDescription}>
+                <p>
+                  Deskripsi profil lengkap belum tersedia. Hubungi kami untuk berdiskusi lebih lanjut bersama tim CITS.
+                </p>
+                <a href="/contact?source=about#consultation-form" className={styles.contactLink}>
+                  Hubungi Tim CITS
+                </a>
+              </div>
             )}
             {expertise && (
               <section>
