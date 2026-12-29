@@ -160,6 +160,7 @@ const shared = {
   "react/jsx-runtime": require("react/jsx-runtime"),
   "next/link": { default: link },
   "lucide-react": require("lucide-react"),
+  "@/components/ui/ProductDetailsDialog": { default: () => null },
   "@/components/ui/ProductPhoto": { default: photo },
   "@/components/ui/ServicePhoto": { default: photo },
   "@/components/pages/public/PublicSelect": { default: PublicSelect },
@@ -300,21 +301,33 @@ test("homepage showcases at most three services and three products with full des
   const products = Array.from({ length: 7 }, (_, index) => ({
     ...product(`pilihan-${index + 1}`, true),
     description: `Deskripsi lengkap produk ${index + 1} untuk organisasi dan instansi pemerintah.`,
+    features: [`Fitur unggulan ${index + 1}`],
+    tags: [`Tag-${index + 1}`],
   }));
   const services = Array.from({ length: 5 }, (_, index) => ({
     ...service(`layanan-${index + 1}`, true),
-    desc: `Deskripsi lengkap layanan ${index + 1} dengan standar rekayasa enterprise.`,
+    desc: `Ringkasan layanan ${index + 1} untuk instansi.`,
+    details: `Penjelasan rinci layanan ${index + 1} dari perencanaan arsitektur hingga operasional jangka panjang.`,
+    features: [`Kapabilitas inti ${index + 1}`],
+    caseStudyIds: ["proyek-a", "proyek-b"],
   }));
   const html = renderHome(initial.initialLandingPageData, { activeProducts: products, services });
   assert.doesNotMatch(html, /<form/);
   assert.doesNotMatch(html, /type="search"|type="radio"|type="checkbox"/);
+  assert.doesNotMatch(html, /\bPilar\b/);
+  assert.doesNotMatch(html, /2 Studi Kasus/);
+  assert.match(html, /aria-haspopup="dialog"/);
   for (const [index, item] of products.entries()) {
     assert.equal(html.includes(`data-product-id="${item.id}"`), index < 3);
     assert.equal(html.includes(item.description), index < 3);
+    assert.equal(html.includes(`Fitur unggulan ${index + 1}`), index < 3);
+    assert.equal(html.includes(`Tag-${index + 1}`), index < 3);
   }
   for (const [index, item] of services.entries()) {
     assert.equal(html.includes(`data-home-service="${item.id}"`), index < 3);
     assert.equal(html.includes(item.desc), index < 3);
+    assert.equal(html.includes(item.details), index < 3);
+    assert.equal(html.includes(`Kapabilitas inti ${index + 1}`), false);
   }
 });
 

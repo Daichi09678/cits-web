@@ -51,45 +51,66 @@ export default function HomeServicesShowcase({
         </div>
 
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {displayed.map((service) => (
-            <article
-              key={service.id}
-              data-home-service={service.id}
-              className="group flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white transition-all duration-200 hover:border-orange-300 hover:shadow-md dark:border-white/10 dark:bg-[#16162c] dark:hover:border-orange-500/40"
-            >
-              <div className="aspect-[16/10] w-full shrink-0 overflow-hidden border-b border-slate-100 bg-slate-100 dark:border-white/10 dark:bg-slate-900">
-                <ServicePhoto
-                  image={service.image}
-                  name={service.title}
-                  className="h-full transition-transform duration-300 group-hover:scale-[1.03]"
-                />
-              </div>
+          {displayed.map((service) => {
+            const summary = service.description?.trim();
+            const details = service.details?.trim();
+            const hasDistinctDetails = Boolean(details && details !== summary);
 
-              <div className="flex flex-1 flex-col p-6">
-                {service.category && (
-                  <p className={`text-xs font-semibold tracking-wide uppercase ${accentStyles.text}`}>
-                    {service.category}
-                  </p>
-                )}
-                <h3 className="mt-2 break-words text-xl font-bold leading-snug text-slate-900 dark:text-white">
-                  {service.title}
-                </h3>
-                <p className="mt-3 break-words text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-                  {service.description}
-                </p>
-
-                <div className="mt-auto pt-5">
-                  <Link
-                    href={`/services#${service.id}`}
-                    className={`inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold transition-colors hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600 ${accentStyles.text}`}
-                  >
-                    Pelajari Layanan
-                    <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0" />
-                  </Link>
+            return (
+              <article
+                key={service.id}
+                data-home-service={service.id}
+                className="group flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white transition-all duration-200 hover:border-orange-300 hover:shadow-md dark:border-white/10 dark:bg-[#16162c] dark:hover:border-orange-500/40"
+              >
+                <div className="aspect-[16/10] w-full shrink-0 overflow-hidden border-b border-slate-100 bg-slate-100 dark:border-white/10 dark:bg-slate-900">
+                  <ServicePhoto
+                    image={service.image}
+                    name={service.title}
+                    className="h-full transition-transform duration-300 group-hover:scale-[1.03]"
+                  />
                 </div>
-              </div>
-            </article>
-          ))}
+
+                <div className="flex flex-1 flex-col p-6">
+                  <h3 className="break-words text-xl font-bold leading-snug text-slate-900 dark:text-white">
+                    {service.title}
+                  </h3>
+                  {hasDistinctDetails ? (
+                    <>
+                      {summary && (
+                        <p className="mt-2 break-words text-sm font-medium leading-snug text-slate-800 dark:text-slate-100">
+                          {summary}
+                        </p>
+                      )}
+                      <p className="mt-2.5 break-words text-sm leading-relaxed whitespace-pre-line text-slate-600 dark:text-slate-300">
+                        {details}
+                      </p>
+                    </>
+                  ) : (
+                    summary && (
+                      <p className="mt-2.5 break-words text-sm leading-relaxed whitespace-pre-line text-slate-600 dark:text-slate-300">
+                        {summary}
+                      </p>
+                    )
+                  )}
+
+                  <div className="mt-auto pt-5">
+                    <div className="border-t border-slate-100 pt-4 dark:border-white/10">
+                      <Link
+                        href={`/services#${service.id}`}
+                        className={`inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold transition-colors hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600 ${accentStyles.text}`}
+                      >
+                        Pelajari Layanan
+                        <ArrowRight
+                          aria-hidden="true"
+                          className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5"
+                        />
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
         </div>
 
         {bottomCtaText && bottomCtaLink && (
